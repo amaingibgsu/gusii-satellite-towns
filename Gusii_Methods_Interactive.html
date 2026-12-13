@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gusii urban growth: study area and methods</title>
+<style>
+:root{
+  --ink:#1f2328; --muted:#5b636b; --line:#d9d6cc; --paper:#fbfaf6; --card:#ffffff;
+  --kisii:#d4521f; --nyamira:#14796f; --boundary:#6a3d9a; --hq:#111;
+  --kisii-fill:#d9a066; --nyamira-fill:#5fa894; --accent:#1f4e79;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper)}
+header.top{position:sticky;top:0;z-index:20;background:rgba(251,250,246,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.top .brand{font-weight:700;font-size:14px;white-space:nowrap}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}
+.top nav a{font-size:13px;color:var(--muted);text-decoration:none;padding:5px 9px;border-radius:6px}
+.top nav a:hover,.top nav a.on{background:#ece9df;color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+section{padding:44px 0 8px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+h1{font-size:30px;line-height:1.2;margin:34px 0 8px;max-width:900px}
+h2{font-size:22px;margin:0 0 6px}
+h2 .n{color:var(--muted);font-weight:500;margin-right:6px}
+h3{font-size:16px;margin:18px 0 6px}
+.lede{color:var(--muted);max-width:820px;margin:0 0 18px}
+.sub{color:var(--muted);font-size:14px}
+.status{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:#7a4b00;background:#fff1d6;border:1px solid #f0d49a;padding:3px 9px;border-radius:99px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:22px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.obj{counter-reset:o;list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.obj li{counter-increment:o;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 46px;position:relative;font-size:14px}
+.obj li::before{content:counter(o);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.sticky{position:sticky;top:72px}
+.mapwrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+#map{display:block;width:100%;height:auto;background:#f1efe8;cursor:default}
+#map .town,#map .hq,#map .county,#map .air{cursor:pointer}
+#map .county:hover{filter:brightness(1.05)}
+#map .sub:hover{fill:rgba(255,255,255,.35)}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;background:#faf9f4}
+.toolbar label{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.toolbar .sp{flex:1}
+.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+.btn:hover{background:#f2f0e8}
+.btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tip{position:absolute;pointer-events:none;background:rgba(31,35,40,.92);color:#fff;font-size:12.5px;padding:5px 8px;border-radius:6px;transform:translate(-50%,-130%);white-space:nowrap;display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;vertical-align:-2px;margin-right:5px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #bbb}
+.sq{width:12px;height:12px;background:#111;border:2px solid #fff;box-shadow:0 0 0 1px #888}
+.dia{width:11px;height:11px;transform:rotate(45deg);border:2px solid #fff;box-shadow:0 0 0 1px #bbb}
+.ln{width:22px;height:0;border-top:2px solid #1a1a1a}
+.info h3{margin-top:0;display:flex;align-items:center;gap:8px}
+.info .pill{font-size:11.5px;font-weight:600;color:#fff;padding:2px 8px;border-radius:99px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:8px 0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:500}
+.flag{background:#fff6e5;border-left:3px solid #e0a030;padding:8px 10px;border-radius:4px;font-size:13.5px;margin-top:10px}
+.note{background:#eef4fa;border-left:3px solid var(--accent);padding:8px 10px;border-radius:4px;font-size:13.5px;margin-top:10px}
+.figimg{display:none;padding:12px}
+.figimg img{width:100%;height:auto;display:block}
+.figimg .missing{padding:30px;text-align:center;color:var(--muted);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.sel td{background:#f6f3ea}
+.bars{display:grid;gap:9px;margin-top:10px}
+.bar{display:grid;grid-template-columns:96px 1fr 70px;gap:10px;align-items:center;font-size:13.5px;cursor:pointer}
+.bar .track{height:22px;background:#f0eee6;border-radius:5px;position:relative;overflow:hidden}
+.bar .fill{position:absolute;top:0;bottom:0;left:0;border-radius:5px;transition:width .5s ease}
+.bar .fill.base{opacity:.35}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;border:0;background:#fff;padding:6px 11px;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+.excl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.excl .panel{font-size:14px}
+.excl b{display:block;margin-bottom:3px}
+.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0 6px}
+@media (max-width:700px){.timeline{grid-template-columns:repeat(3,1fr)}}
+.ep{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;cursor:pointer;text-align:center;transition:transform .15s}
+.ep:hover{transform:translateY(-2px)}
+.ep.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.ep b{display:block;font-size:18px}
+.ep span{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:600;color:#fff;padding:2px 7px;border-radius:99px}
+.s-l7{background:#8c5a9e}.s-l5{background:#4f7f3a}.s-l8{background:#1f6fae}.s-l89{background:#0f4c75}
+.era{display:grid;grid-template-columns:13fr 12fr;margin-top:6px;font-size:12px;text-align:center;color:#fff;border-radius:6px;overflow:hidden}
+.era div{padding:4px}
+#flow{width:100%;height:auto;display:block}
+#flow .node{cursor:pointer}
+#flow .node rect{transition:all .15s}
+#flow .node:hover rect{stroke-width:2.5}
+#flow .node.on rect{stroke:#111;stroke-width:3}
+#flow text{font-family:inherit;pointer-events:none}
+.stepnav{display:flex;gap:8px;align-items:center;margin-top:12px}
+.stepnav .sp{flex:1}
+.detail h3{margin-top:0}
+.detail ul{padding-left:18px;margin:6px 0}
+.detail li{margin:3px 0;font-size:14px}
+.detail .refs{font-size:12.5px;color:var(--muted);margin-top:10px}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:#ece9df;color:#444;margin-right:4px}
+.classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cls{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.cls .sw{width:100%;height:8px;border-radius:4px;margin-bottom:10px}
+.cls b{display:block;margin-bottom:3px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.calc label{font-size:12.5px;color:var(--muted);display:block}
+.calc input,.calc select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.result{font-size:28px;font-weight:700;margin-top:12px}
+.result small{font-size:13px;color:var(--muted);font-weight:400;display:block}
+.formula{font-family:"Cambria Math","Times New Roman",serif;font-size:18px;text-align:center;padding:12px;background:#faf9f4;border-radius:8px;margin:10px 0}
+.lei{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.lei .panel{text-align:center;font-size:13px;padding:10px}
+.lei svg{width:100%;max-width:150px;height:auto;display:block;margin:0 auto 6px}
+.checklist{list-style:none;padding:0;margin:0}
+.checklist li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.checklist input{margin-top:4px;width:16px;height:16px;flex:none}
+.checklist li.done span{color:var(--muted);text-decoration:line-through}
+.checklist .who{font-size:12px;color:var(--muted)}
+a.cite{color:inherit;text-decoration:underline;text-decoration-color:#9bb3cc;text-underline-offset:2px}
+a.cite:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.refs-list a{color:var(--accent);word-break:break-all}
+.refs-list p:target{background:#fff4c2;border-radius:4px;color:var(--ink)}
+.refs-group{font-size:12.5px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 8px}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+.member{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px}
+.member b{display:block;font-size:16px}
+.member .role{color:var(--muted);font-size:13px;margin:2px 0 8px}
+.member a:not(.cite){color:var(--accent);font-size:13px;margin-right:10px}
+.context{font-size:15px;max-width:900px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+.tt{border-bottom:1.5px dotted #7d8a96;cursor:help;position:relative;outline:none}
+.tt:hover::after,.tt:focus::after,.tt-card:hover::after,.tt-card:focus::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:290px;white-space:normal;background:#1f2328;color:#fff;font:400 12.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:8px 10px;border-radius:7px;z-index:40;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.18);letter-spacing:0;text-transform:none}
+.tt:focus,.tt:hover{color:var(--accent)}
+.tt-card{position:relative;cursor:help;outline:none}
+.tt-card:hover,.tt-card:focus{border-color:#888}
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media (max-width:800px){.pipe{grid-template-columns:repeat(2,1fr)}}
+.pstep{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:4px solid var(--accent)}
+.pstep:hover{background:#f6f4ec}
+.pstep b{display:block;font-size:14px}.pstep span{font-size:12.5px;color:var(--muted)}
+.mtx{font-size:13px;margin-top:6px}.mtx th,.mtx td{text-align:center;padding:5px 6px;border:1px solid var(--line)}
+.mtx td.d{background:#f1efe8;color:var(--muted);font-size:11.5px}.mtx td.hl{background:#fde3dd;color:#a1271a;font-weight:600}
+.devbar{display:grid;grid-template-columns:2fr 1fr 2fr;margin-top:10px;font-size:13px;text-align:center;color:#fff;border-radius:6px}
+.devbar div{padding:6px 4px}.devbar .seg1{background:#8a8f96;border-radius:6px 0 0 6px}.devbar .seg2{background:repeating-linear-gradient(45deg,#b9a26a,#b9a26a 6px,#a68f58 6px,#a68f58 12px)}.devbar .seg3{background:#1f4e79;border-radius:0 6px 6px 0}
+.devbar .tt{border-bottom-color:rgba(255,255,255,.7)}.devbar .tt:hover,.devbar .tt:focus{color:#fff}
+.devyrs{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:3px}.devyrs .mark{color:#a1271a;font-weight:700}
+.leiplay{margin:10px 0 4px;max-width:520px}.leiplay input{width:100%}
+.ratio-scale{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;font-size:12.5px;text-align:center}
+.ratio-scale span{color:#fff;padding:5px;border-radius:5px;border-bottom:none}
+.ratio-scale .tt:hover,.ratio-scale .tt:focus{color:#fff}
+.why{padding-left:18px;margin:0;font-size:14px}.why li{margin:0 0 8px}
+.intro-text{max-width:820px;font-size:15.5px;line-height:1.7}
+.intro-text p{margin:0 0 14px}
+.intro-text ol{margin:0 0 14px;padding-left:22px}.intro-text li{margin:0 0 6px}
+footer{max-width:1240px;margin:0 auto;padding:20px;font-size:12.5px;color:var(--muted)}
+.refs-list{font-size:13px;color:var(--muted);columns:2 380px;column-gap:28px}
+.refs-list p{margin:0 0 6px;break-inside:avoid;padding-left:18px;text-indent:-18px}
+@media print{
+  header.top,.toolbar,.stepnav,.seg,.btn{display:none!important}
+  section{break-inside:avoid-page;padding-top:20px}
+  .sticky{position:static}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand">Gusii urban growth</div>
+  <nav id="nav">
+    <a href="#overview">Overview</a><a href="#introduction">Introduction</a><a href="#study-area">Study area</a><a href="#selection">Town selection</a>
+    <a href="#data">Data</a><a href="#workflow">Workflow</a><a href="#classes">Classes</a>
+    <a href="#change">Change analysis</a><a href="#open">Open items</a><a href="#references">References</a>
+  </nav>
+</div></header>
+
+<main>
+<section id="overview" style="border-top:none;padding-top:8px">
+  <span class="status">Methods draft for collaborators · December 2026 · analysis not yet run</span>
+  <h1>Using Remote Sensing and GIS to Monitor Urban Growth in the Gusii Region of Kenya</h1>
+  <p class="lede">An interactive companion to Section 2 of the manuscript, prepared for <a href="https://www.tandfonline.com/journals/rafg20" target="_blank" rel="noopener"><i>African Geographical Review</i></a>. It sets out the study area, how the six satellite towns were chosen, the data, and each step of the method from Landsat imagery to growth indicators. Click the map, the charts and the workflow boxes for details.</p>
+  <div class="cards">
+    <div class="stat"><b>2 counties</b><span>Kisii (1,317.9 km²) and Nyamira (912.5 km²)</span></div>
+    <div class="stat"><b>1.87 million</b><span>residents in 2019 (KNBS, 2019)</span></div>
+    <div class="stat"><b>6 satellite towns</b><span>3 km buffers, 1 km rings</span></div>
+    <div class="stat"><b>6 epochs</b><span>2000 to 2025, every 5 years</span></div>
+    <div class="stat"><b>1,392–2,209 m</b><span>elevation, median 1,825 m (SRTM)</span></div>
+    <div class="stat"><b>2 classifiers</b><span>Random Forest and CNN (ResNet)</span></div>
+  </div>
+  <h3>Objectives</h3>
+  <ol class="obj">
+    <li>Map land use/land cover (LULC) change in the six towns between 2000 and 2025 using multi-temporal Landsat imagery.</li>
+    <li>Quantify built-up expansion in each town before and after the 2013 start of devolution.</li>
+    <li>Examine the conversion of agricultural land, forest/woodland, wetlands and water, and bare land to built-up land.</li>
+    <li>Compare Random Forest and CNN (ResNet) classifiers for mapping LULC in this heterogeneous landscape.</li>
+  </ol>
+  <div class="flag" style="margin-top:12px;max-width:900px"><b>Under discussion: objective 4.</b> Comparing Random Forest with a CNN (ResNet) is heavy remote sensing work: the CNN needs many more labelled samples, patch extraction, GPU training and tuning across six epochs. For this paper it may be overly ambitious, unless a team member takes it on as a thesis. An alternative is to map with Random Forest only and give the paper a stronger policy angle: what the growth patterns mean for devolution, county planning and the CIDP growth corridors. Prof. Otiso can advise further.</div>
+  <p style="margin-top:18px"><a href="#introduction" class="btn" style="text-decoration:none;display:inline-block">Read the Introduction →</a></p>
+  <h3 style="margin-top:22px">Research team</h3>
+  <div class="team">
+    <div class="member"><b>Alex Maingi</b><div class="role">Bowling Green State University</div>Remote sensing of urban growth; Random Forest land-cover mapping in Google Earth Engine (Maingi, 2024).<br><a href="http://rave.ohiolink.edu/etdc/view?acc_num=bgsu1731061812912017" target="_blank" rel="noopener">MSc thesis (2024)</a></div>
+    <div class="member"><b>Brenda Nyanchama Ongera</b><div class="role">Bowling Green State University · MS, Applied Geospatial Science (2026)</div>Hyperspectral remote sensing (EnMAP, PRISMA), machine-learning regression, permutation- and SHAP-based feature selection, CNN pan-sharpening (Ongera, 2026).<br><a href="http://rave.ohiolink.edu/etdc/view?acc_num=bgsu1776208204823107" target="_blank" rel="noopener">MS thesis (2026)</a></div>
+    <div class="member"><b>Prof. Kefa M. Otiso</b><div class="role">Professor of Geography and Director, School of Earth, Environment and Society, Bowling Green State University</div>Urban and economic geography, African development, Kenyan urbanization and devolution, GIS applications (Otiso, 2005b).<br><a href="https://www.bgsu.edu/arts-and-sciences/earth-environment-and-society/faculty-and-staff/kefa-otiso.html" target="_blank" rel="noopener">BGSU profile</a><a href="https://scholar.google.com/citations?user=rh24Y3EAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a></div>
+  </div>
+  <div class="team" style="margin-top:12px">
+    <div class="member" style="border-style:dashed"><b>Open to more collaborators</b><div class="role">Join the team</div>We welcome colleagues who can contribute field knowledge of the Gusii towns, census and planning data, training and validation labels, or remote sensing and machine-learning expertise. Contact any member of the team.</div>
+    <div class="member"><b>Target journal</b><div class="role">African Geographical Review (Taylor &amp; Francis)</div>Limits: 7,000 words including references and captions; up to 6 figures and tables; 200-word unstructured abstract; 4–6 keywords; double-anonymous review.<br><a href="https://www.tandfonline.com/journals/rafg20" target="_blank" rel="noopener">Journal home page</a><a href="https://www.tandfonline.com/action/authorSubmission?show=instructions&amp;journalCode=rafg20" target="_blank" rel="noopener">Instructions for authors</a></div>
+    <div class="member"><b>Other journals</b><div class="role">To be recommended by Prof. Otiso</div>Prof. Otiso will recommend other suitable journals in case the paper needs an alternative outlet after African Geographical Review.</div>
+  </div>
+</section>
+
+<section id="introduction">
+  <h2>Introduction</h2>
+  <p class="lede">The Introduction to the manuscript. Citations link to the reference list.</p>
+  <div class="intro-text">
+    <p>Urbanization is reshaping land systems, economies and ecosystems worldwide, and most future urban growth will occur in low- and middle-income countries (United Nations, 2018). Where expansion outpaces planning and infrastructure, it produces fragmented urban forms, informal housing and intense competition for land at the urban fringe (Cohen, 2004; UN-Habitat, 2014), challenging Sustainable Development Goal 11 on inclusive, safe, resilient and sustainable settlements (United Nations, 2015).</p>
+    <p>Urban research in Africa has concentrated on large and primate cities, while secondary cities and small towns, the urban middle ground between metropolises and villages, have been largely neglected (Roberts, 2014; Ammann &amp; Sanogo, 2017). There is little agreement on where such places begin and end: size-based definitions range from 100,000 to as many as three million residents, so their role as nodal points between rural hinterlands and the wider urban system is often a better guide than population alone (Ammann &amp; Sanogo, 2017). African secondary cities are expected to double or triple in population within 15–25 years, yet many attract little investment and remain administrative centres rather than drivers of the economy (Cities Alliance, 2019). A growing share of the continent’s urban population lives in such small and intermediate towns (Tacoli, 2017), which are also where planning capacity is weakest and land conversion least documented (Cobbinah &amp; Darkwah, 2017; World Bank, 2016).</p>
+    <p>Kenya illustrates these dynamics. Most of its towns were founded by Europeans from the late 1800s as administrative and trading centres for European residents. Pass laws, restrictions on land ownership and unsuitable housing standards kept Africans out, and many urban Africans invested instead in their rural homes, a legacy that still weakens public participation in urban management (Otiso, 2005a). After independence, top-down growth-centre policies (1970–1983) and the bottom-up District Focus for Rural Development (from 1983) both sought to spread growth beyond Nairobi and Mombasa, with limited success (Otiso, 2005b; Roberts, 2014). District Focus was closer to bureaucratic deconcentration than to devolution (Cohen &amp; Hook, 1987), and it shifted resources from secondary cities to small rural centres, leaving secondary cities without an effective funding mechanism (Otiso, 2005b).</p>
+    <p>Kenya’s urban system has nonetheless expanded rapidly. About one-third of Kenyans now live in urban areas (KNBS, 2019), the number of urban areas rose from 215 in 2009 to 307 in 2019, and three of the ten fastest-urbanizing areas were satellite towns of Nairobi (Macharia et al., 2021). Growth has come with housing shortages, infrastructure deficits and widespread informality, particularly in peri-urban areas (World Bank, 2016); in the late 1990s, an estimated 70% of Kisii town’s population lived in slums (Agevi, 1998, as cited in Otiso, 2002). National frameworks, including Kenya Vision 2030 and the National Spatial Plan, call for better management of urban land (Government of Kenya, 2007; Ministry of Lands and Physical Planning, 2016). In practice, farmland and woodland at town edges are often subdivided and built on before roads, drainage and services arrive, and ribbon development spreads along transport corridors (Mundia &amp; Aniya, 2006; Mandere et al., 2010; World Bank, 2016).</p>
+    <p>The Gusii region, comprising Kisii and Nyamira counties in south-western Kenya, is a clear case. Kisii town, the larger of the two county headquarters, is one of Kenya’s newer secondary cities: its population grew from about 6,100 in 1969 to 65,200 in 1999, and by the late 1990s it had overtaken older secondary centres such as Embu (Otiso, 2005b). Its urban centre had 112,417 residents in 2019 (KNBS, 2020). Between 2005 and 2017 its built-up area quadrupled, from 251 to 1,036 ha, as population and commercial activity grew and its designation as county headquarters intensified land use; yet the physical development plan used for development control covered only 4.35 of the town’s 34 km² (Omollo et al., 2018). Around Kisii and Nyamira towns, a dense network of smaller centres serves densely settled agricultural hinterlands (County Government of Kisii, 2023; County Government of Nyamira, 2023). In 2019, 58% of Kisii County’s and 37% of Nyamira County’s residents lived within a one-hour walk of an urban centre, and almost all were within an hour by motorcycle or vehicle (Macharia et al., 2021). This close spacing makes the region well suited to comparing how growth differs between neighbouring towns.</p>
+    <p>Devolution is a potential institutional driver of this growth. Earlier decentralization under District Focus moved planning to districts but left municipal governments with little power or revenue, and without genuine devolution urban programmes could not succeed (Cohen &amp; Hook, 1987; Otiso, 2005b). The Constitution of Kenya 2010 created 47 county governments, which began operating after the March 2013 elections, and transferred physical planning, county roads, markets and many basic services to them (Republic of Kenya, 2010, 2012). It also gave municipalities greater authority and access to development funds, although early implementation was hampered by the lack of a comprehensive urban development policy, limited funds for infrastructure and delayed transfers from the national government (Roberts, 2014).</p>
+    <p>The Urban Areas and Cities Act, 2011, which came into operation after those elections, lets counties classify and govern urban areas. Its 2019 amendment lowered the population threshold for a city from 500,000 to 250,000 and for a municipality from 250,000 to 50,000, kept 10,000 for a town and added market centres of at least 2,000 residents (Republic of Kenya, 2011, 2019). The Act also requires counties to start an urban planning process for every settlement of at least 2,000 residents (Republic of Kenya, 2011), bringing small centres such as the study towns within formal planning. Both Gusii counties have since created municipalities: Nyamira town under the World Bank–funded Kenya Urban Support Programme, Ogembo in Kisii County in January 2023 and Keroka in Nyamira County in January 2024. Their urban cores remain small: Keroka’s 2019 urban-centre population was 10,881 (KNBS, 2020), well below the municipal threshold, so municipal status reflects administrative boundaries drawn wider than the built-up town. This study therefore analyses fixed buffers around each town centre, not municipal areas. Because the study period spans the 2013 start of devolution, growth before and after it can be compared, although such a comparison cannot separate devolution from concurrent road investment, population growth and economic change.</p>
+    <p>Multi-temporal satellite imagery processed in a geographic information system (GIS) is the most practical way to measure such change where ground data are scarce. In Kenya it has tracked urban expansion and the loss of farmland and forest (Mundia &amp; Aniya, 2006; Mubea, 2014; Nyongesa et al., 2022): in Kiambu County, on Nairobi’s northern fringe, urban land rose from 17.8% to 31.9% of the county between 2000 and 2022 (Maingi, 2024), and in peri-urban Nakuru farmland and built-up area expanded while grassland declined between 2003 and 2023 (Cherotich et al., 2025). In Kisii town, population growth explained most of the built-up expansion between 2005 and 2017, while tree cover also rose as farmers planted woodlots along rivers (Omollo et al., 2018), a reminder that urban growth and rural land-use change run side by side. Landsat is the only freely available 30 m archive reaching back to 2000; Sentinel-2, at 10 m, begins only in 2015. Random Forest handles heterogeneous training data and many input features (Breiman, 2001; Belgiu &amp; Drăguţ, 2016) and has been applied to Landsat time series in Kenya (Omwoyo et al., 2024), while convolutional neural networks such as ResNet learn spatial patterns from image patches (He et al., 2016; Zhu et al., 2017). To our knowledge, the two have rarely been compared in Kenya’s mixed peri-urban highlands, where small buildings, trees and cropland share single 30 m pixels.</p>
+    <p>Remote sensing studies in Gusii have mapped land cover across Kisii County (Thiga, 2021) and land-use change within Kisii town, including conformity with zoned green spaces (Omollo et al., 2018; Omollo, 2023) and the effects of university growth (Omollo, 2022). Recent Kenyan studies elsewhere have concentrated on rangelands and drylands (Adoyo et al., 2024; Omwoyo et al., 2024; Sitati et al., 2024) or larger cities (Cherotich et al., 2025). To our knowledge, no study has yet followed the region’s satellite towns over several decades, traced which land covers their growth consumes, including farmland, valley-bottom wetlands and quarries, or related that growth to population, roads, county plans and devolution.</p>
+    <p>This study fills that gap for six satellite towns over 2000–2025: Suneka, Ogembo and Kenyenya in Kisii County; Ekerenyo and Kebirigo in Nyamira County; and Keroka, on the boundary between the two. It expects built-up growth to have accelerated after 2013 and agricultural land to be the main land cover converted.</p>
+    <p>Its objectives are:</p>
+    <ol><li>To map land use/land cover (LULC) change in the six towns between 2000 and 2025 using multi-temporal Landsat imagery and machine-learning classification.</li><li>To quantify the expansion of built-up areas in each town, before and after the 2013 start of devolution.</li><li>To examine the conversion of agricultural land, forest/woodland, wetlands and water, and bare land into built-up uses, and relate it to population growth, roads and county planning.</li><li>To compare Random Forest and CNN (ResNet) classifiers for mapping LULC in this heterogeneous peri-urban landscape.</li></ol>
+    <p>The findings provide evidence for land-use planning, infrastructure investment and urban management at county and municipal levels, and add a small-town, post-devolution case to debates on Africa’s urban transition.</p>
+  </div>
+</section>
+<section id="study-area">
+  <h2><span class="n">1</span>Study area</h2>
+  <p class="lede">Kisii and Nyamira counties in south-western Kenya, bordered by Homa Bay, Migori, Narok, Bomet and Kericho. Click a town, a headquarters, the airstrip or a county to see its details. Hover over the map to see sub-county names.</p>
+  <div class="grid2">
+    <div class="mapwrap">
+      <div class="toolbar">
+        <label><input type="checkbox" data-layer="tint" checked>County tint</label>
+        <label><input type="checkbox" data-layer="subs">Sub-counties</label>
+        <label><input type="checkbox" data-layer="buf3" checked>3 km buffers</label>
+        <label><input type="checkbox" data-layer="rings">1 km rings</label>
+        <label><input type="checkbox" data-layer="buf2">2 km sensitivity buffers</label>
+        <label><input type="checkbox" data-layer="inset" checked>Kenya inset</label>
+        <span class="sp"></span>
+        <button class="btn" id="figBtn" title="Shows Figure1_Gusii_Study_Area.png if it sits in the same folder as this page">Print figure</button>
+      </div>
+      <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the Gusii region"></svg>
+      <div class="figimg" id="figimg">
+        <img id="figpng" src="Figure1_Gusii_Study_Area.png" alt="Figure 1: Study area" onerror="this.style.display='none';document.getElementById('figmiss').style.display='block'">
+        <div class="missing" id="figmiss" style="display:none">Put <b>Figure1_Gusii_Study_Area.png</b> in the same folder as this page to see the print version of Figure 1 (with hillshade and roads) here.</div>
+      </div>
+      <div class="tip" id="tip"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--kisii)"></i>Study town, Kisii</span>
+        <span><i class="dot" style="background:var(--nyamira)"></i>Study town, Nyamira</span>
+        <span><i class="dia" style="background:var(--boundary)"></i>On county boundary</span>
+        <span><i class="sq"></i>County headquarters</span>
+        <span>✈ Airstrip</span>
+        <span><i class="ln"></i>Gusii boundary</span>
+        <span><i class="ln" style="border-top:2px dashed #999"></i>Neighbouring counties</span>
+      </div>
+    </div>
+    <div class="panel info sticky" id="info"></div>
+  </div>
+  <div class="note" style="margin-top:16px">This interactive map is drawn from the OCHA/HDX county and sub-county boundaries; buffers are drawn to scale. The print version of Figure 1, made with <code>gusii_study_area_map.py</code>, adds SRTM hillshade and OpenStreetMap trunk and primary roads. Its area check gives Kisii 1,313.7 km² and Nyamira 897.2 km² from the boundary file; the manuscript uses the KNBS figures (1,317.9 and 912.5 km²).</div>
+</section>
+
+<section id="selection">
+  <h2><span class="n">2</span>How the six towns were selected</h2>
+  <p class="lede">Ten candidate towns were screened by their gain in built-up surface between 2000 and 2020 within 3 km of each centre, using GHS-BUILT-S R2023A at 100 m (Pesaresi &amp; Politis, 2023). The three fastest-growing towns in Kisii and the two fastest-growing in Nyamira were kept, and Keroka was added as the boundary town. Final areas will come from this study's own classification.</p>
+  <div class="grid2">
+    <div class="panel">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div class="seg" id="metric">
+          <button data-m="gain" class="on">Gain (ha)</button><button data-m="pct">Gain (%)</button><button data-m="both">2000 vs 2020 (ha)</button>
+        </div>
+        <span class="sub" id="metricNote"></span>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="panel">
+      <table id="t1"><thead><tr><th>Town</th><th>County</th><th class="num">2000</th><th class="num">2020</th><th class="num">Gain</th><th class="num">%</th></tr></thead><tbody></tbody></table>
+      <p class="sub" style="margin:8px 0 0">Table 1. Built-up area (ha) within 3 km of each town centre. Source: GHS-BUILT-S R2023A.</p>
+    </div>
+  </div>
+  <div class="excl">
+    <div class="panel"><b>Nyakoe: excluded</b>Ranked first in Kisii County, but its buffer adjoins the built-up area of Kisii Town, so its growth cannot be separated from the headquarters'.</div>
+    <div class="panel"><b>Ikonge: excluded</b>About 4 km from Ekerenyo, so the two 3 km buffers would overlap.</div>
+    <div class="panel"><b>Keroka: added</b>Shared by Kisii and Nyamira, whose governments have long disputed its boundary (Abuga, 2024). It had the largest built-up area in 2000 but the slowest relative growth, a useful contrast.</div>
+    <div class="panel"><b>Close to a headquarters</b>Suneka (6.9 km), Kebirigo (5.2 km) and Ekerenyo (7.1 km) may pick up the headquarters' own outward growth, so they will also be reported for 2 km buffers. Switch on "2 km sensitivity buffers" on the map.</div>
+  </div>
+</section>
+
+<section id="data">
+  <h2><span class="n">3</span>Data</h2>
+  <p class="lede">Landsat Collection 2 Level-2 surface reflectance at 30 m, processed in Google Earth Engine. Each epoch is a median composite of cloud-masked scenes from a three-year window centred on the target year, because cloud-free scenes are rare in the Gusii highlands. Click an epoch.</p>
+  <div class="timeline" id="timeline"></div>
+  <div class="era" style="grid-template-columns:2fr 1fr 2fr"><div style="background:#8a8f96">Before devolution: 2000–2010</div><div style="background:#a68f58">2010–2015 (includes 2013)</div><div style="background:#1f4e79">After devolution: 2015–2025</div></div>
+  <div class="panel" id="epInfo" style="margin-top:12px"></div>
+  <h3 style="margin-top:24px">Ancillary data</h3>
+  <div class="panel" style="padding:4px 8px">
+  <table>
+    <thead><tr><th>Data set</th><th>Source</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td>Census population, 1999, 2009, 2019</td><td>KNBS (2019, 2020)</td><td>Town growth rates; SDG 11.3.1 population growth term</td></tr>
+      <tr><td>County Integrated Development Plans</td><td>Kisii 2023–2027; Nyamira 2018–2022 and 2023–2027</td><td>Planned growth corridors, investments and sensitive zones</td></tr>
+      <tr><td>County and sub-county boundaries</td><td>OCHA/HDX COD-AB</td><td>Study area, maps</td></tr>
+      <tr><td>Trunk and primary roads</td><td>OpenStreetMap contributors</td><td>Built-up density by distance from major roads</td></tr>
+      <tr><td>Elevation and slope</td><td>SRTM (Farr et al., 2007)</td><td>Classification features; hillshade on Figure 1</td></tr>
+      <tr><td>Built-up surface 2000–2020</td><td>GHS-BUILT-S R2023A</td><td>Screening of candidate towns (Table 1)</td></tr>
+      <tr><td>Urban-centre points</td><td>Macharia et al. (2021)</td><td>Town-centre locations for buffers</td></tr>
+      <tr><td>Historical high-resolution imagery</td><td>Google Earth</td><td>Training and validation labels</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="workflow">
+  <h2><span class="n">4</span>Methods workflow</h2>
+  <p class="lede">Reference samples train both classifiers and validate the maps; census, plan and road data enter at the change-analysis stage. Click any box, or step through with the buttons.</p>
+  <div class="grid2">
+    <div class="panel" style="padding:10px"><svg id="flow" viewBox="0 0 900 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Methods workflow"></svg></div>
+    <div class="panel detail sticky">
+      <div id="detail"></div>
+      <div class="stepnav"><button class="btn" id="prev">← Previous</button><span class="sp"></span><span class="sub" id="stepNo"></span><span class="sp"></span><button class="btn" id="next">Next →</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="classes">
+  <h2><span class="n">5</span>Classification scheme</h2>
+  <p class="lede">Five LULC classes (Table 2). Dense rural homesteads with iron roofs can resemble built-up land at 30 m, so mixed pixels are labelled built-up only where buildings and impervious surfaces dominate.</p>
+  <div class="classes">
+    <div class="cls"><div class="sw" style="background:#d7301f"></div><b>Built-up</b>Residential, commercial, institutional and industrial buildings, paved surfaces and dense roads</div>
+    <div class="cls"><div class="sw" style="background:#e6c86e"></div><b>Agricultural land</b>Annual crops, mixed smallholder plots, banana, tea and grazing land</div>
+    <div class="cls"><div class="sw" style="background:#2f7d32"></div><b>Forest/woodland</b>Natural forest remnants, riverine vegetation and eucalyptus or other woodlots</div>
+    <div class="cls"><div class="sw" style="background:#3c8dc5"></div><b>Water bodies</b>Rivers, dams, ponds and valley-bottom wetlands</div>
+    <div class="cls"><div class="sw" style="background:#b08b67"></div><b>Bare land/quarry</b>Exposed soil, murram and stone quarries, and cleared plots</div>
+  </div>
+</section>
+
+<section id="change">
+  <h2><span class="n">6</span>Change detection and growth indicators</h2>
+  <p class="lede">Once each date is classified, the maps are compared to measure how much land became built-up, how fast, in what spatial form, and whether land is being used efficiently. Hover over (or tap) any <span class="tt" tabindex="0" data-tip="Terms with a dotted underline have an explanation. Hover with the mouse, or tap on a phone or tablet.">dotted term</span> to see what it means.</p>
+
+  <div class="pipe">
+    <a href="#c-matrix" class="pstep"><b>1 · Change matrices</b><span>What turned into built-up land</span></a>
+    <a href="#c-rate" class="pstep"><b>2 · Growth rate</b><span>How fast each town grew</span></a>
+    <a href="#c-dev" class="pstep"><b>3 · Devolution test</b><span>Before vs after 2013</span></a>
+    <a href="#c-lei" class="pstep"><b>4 · Growth form (LEI)</b><span>Infill, edge or outlying</span></a>
+    <a href="#c-sdg" class="pstep"><b>5 · SDG 11.3.1</b><span>Land use efficiency</span></a>
+  </div>
+
+  <div class="panel" id="c-matrix" style="margin-top:16px">
+    <h3 style="margin-top:0">1 · Change matrices</h3>
+    <p style="font-size:14px;margin:0 0 8px"><span class="tt" tabindex="0" data-tip="Each date is classified on its own, then the two maps are overlaid pixel by pixel. Every pixel gets a 'from' class (earlier date) and a 'to' class (later date).">Post-classification comparison</span> gives a <span class="tt" tabindex="0" data-tip="A from–to table: rows are classes at the earlier date, columns at the later date. The diagonal is unchanged land; off-diagonal cells are conversions, in hectares.">change matrix</span> for each interval (2000–2005, …, 2020–2025) and for 2000–2025, for each town's 3 km buffer. The built-up column shows what land was converted to built-up. Results are then summarised by <span class="tt" tabindex="0" data-tip="Concentric 1 km bands (0–1, 1–2, 2–3 km) around each town centre. They show whether growth is concentrated at the core or spreading outward.">1 km ring</span> and by <span class="tt" tabindex="0" data-tip="Built-up density in distance bands from OpenStreetMap trunk and primary roads, to test whether growth follows the road network (ribbon development).">distance from major roads</span>.</p>
+    <table class="mtx"><thead><tr><th>From \ To (ha)</th><th>Built-up</th><th>Agriculture</th><th>Forest</th><th>Water</th><th>Bare</th></tr></thead>
+      <tbody>
+        <tr><th>Built-up</th><td class="d">unchanged</td><td class="q" title="Should be rare: see temporal consistency below">·</td><td>·</td><td>·</td><td>·</td></tr>
+        <tr><th>Agriculture</th><td class="hl">→ built-up</td><td class="d">unchanged</td><td>·</td><td>·</td><td>·</td></tr>
+        <tr><th>Forest/woodland</th><td class="hl">→ built-up</td><td>·</td><td class="d">unchanged</td><td>·</td><td>·</td></tr>
+        <tr><th>Water/wetland</th><td class="hl">→ built-up</td><td>·</td><td>·</td><td class="d">unchanged</td><td>·</td></tr>
+        <tr><th>Bare/quarry</th><td class="hl">→ built-up</td><td>·</td><td>·</td><td>·</td><td class="d">unchanged</td></tr>
+      </tbody></table>
+    <p class="sub" style="margin:6px 0 0">Layout only; no results yet. The highlighted column answers objective 3.</p>
+    <div class="note"><b>Accuracy of change maps.</b> Errors in two maps add up when they are compared, so a change map is usually less accurate than either map alone. Two safeguards can be applied: assessing the built-up gain map directly with its own validation sample (Olofsson et al., 2014), and a <span class="tt" tabindex="0" data-tip="A post-processing rule that a pixel classed built-up at one date stays built-up at later dates. It removes spurious 'built-up → crop' flips caused by classification noise; demolition is rare in these towns.">temporal consistency rule</span> so built-up pixels cannot revert.</div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="panel" id="c-rate">
+      <h3 style="margin-top:0">2 · Annual built-up growth rate</h3>
+      <div class="formula"><span class="tt" tabindex="0" data-tip="Compound annual growth rate: the constant yearly percentage that turns the first area into the second over the interval.">r</span> = (<span class="tt" tabindex="0" data-tip="Built-up area (ha) at the later date, within the town's 3 km buffer.">A<sub>t2</sub></span> / <span class="tt" tabindex="0" data-tip="Built-up area (ha) at the earlier date, within the same buffer.">A<sub>t1</sub></span>)<sup>1/(<span class="tt" tabindex="0" data-tip="Number of years between the two dates, e.g. 2020 − 2000 = 20.">t2 − t1</span>)</sup> − 1</div>
+      <p class="sub" style="margin:0">Try it with the GHSL screening figures, or type your own. These are screening values, not this study's results.</p>
+      <div class="calc">
+        <div><label><span class="tt" tabindex="0" data-tip="Picks a town and fills in its GHS-BUILT-S built-up areas for 2000 and 2020 (Table 1).">Town (GHSL 2000–2020)</span></label><select id="cTown"></select></div>
+        <div><label><span class="tt" tabindex="0" data-tip="Built-up area in hectares at the earlier date.">A at t1 (ha)</span></label><input id="cA1" type="number" step="0.1"></div>
+        <div><label><span class="tt" tabindex="0" data-tip="Built-up area in hectares at the later date.">A at t2 (ha)</span></label><input id="cA2" type="number" step="0.1"></div>
+        <div><label><span class="tt" tabindex="0" data-tip="Earlier year.">t1</span></label><input id="cT1" type="number"></div>
+        <div><label><span class="tt" tabindex="0" data-tip="Later year.">t2</span></label><input id="cT2" type="number"></div>
+      </div>
+      <div class="result" id="cOut"></div>
+      <p class="sub" style="margin:8px 0 0">The <span class="tt" tabindex="0" data-tip="Years for the built-up area to double at a constant rate r: ln 2 / ln(1 + r).">doubling time</span> is a plain-language way to report r. SDG 11.3.1 (step 5) uses the closely related logarithmic rate, ln(A<sub>t2</sub>/A<sub>t1</sub>) / years, which equals ln(1 + r).</p>
+    </div>
+
+    <div class="panel" id="c-dev">
+      <h3 style="margin-top:0">3 · Before and after devolution</h3>
+      <p style="font-size:14px;margin:0 0 8px">The <span class="tt" tabindex="0" data-tip="Promulgated 27 August 2010. It created 47 counties with their own governments and budgets.">Constitution of Kenya (2010)</span> created the counties, whose governments took office after the March 2013 elections; the <span class="tt" tabindex="0" data-tip="Act No. 13 of 2011. It came into operation after the first elections under the 2010 Constitution and lets counties confer municipal and town status.">Urban Areas and Cities Act (2011)</span> came into operation then too. Comparing growth rates before and after 2013 tests whether devolution changed the pace of growth.</p>
+      <div class="devbar">
+        <div class="seg1" data-tip-wrap><span class="tt" tabindex="0" data-tip="Two 5-year intervals entirely before devolution: 2000–2005 and 2005–2010.">Before: 2000–2010</span></div>
+        <div class="seg2"><span class="tt" tabindex="0" data-tip="Contains the 2013 start of devolution, so it mixes both regimes. Report it, but keep it out of the before/after test.">2010–2015</span></div>
+        <div class="seg3"><span class="tt" tabindex="0" data-tip="Two 5-year intervals entirely after devolution: 2015–2020 and 2020–2025.">After: 2015–2025</span></div>
+      </div>
+      <div class="devyrs"><span>2000</span><span>2005</span><span>2010</span><span class="mark">2013</span><span>2015</span><span>2020</span><span>2025</span></div>
+      <div class="note"><b>Choice of periods.</b> The image dates are 2000, 2005 … 2025, so the comparison uses 2000–2010 against 2015–2025, with 2010–2015 reported separately because it contains 2013. A 2013 epoch could be added instead, but it would need a composite mixing Landsat 7 (scan-line gaps) and early Landsat 8 data.</div>
+    </div>
+  </div>
+
+  <div class="panel" id="c-lei" style="margin-top:16px">
+    <h3 style="margin-top:0">4 · Growth form: landscape expansion index (Liu et al., 2010)</h3>
+    <div class="formula" style="font-size:17px"><span class="tt" tabindex="0" data-tip="Landscape expansion index, from 0 to 100, computed for every new built-up patch.">LEI</span> = 100 × <span class="tt" tabindex="0" data-tip="A_old: area of existing built-up land (at the earlier date) inside a narrow buffer drawn around the new patch.">A<sub>old</sub></span> / (<span class="tt" tabindex="0" data-tip="A_old: existing built-up land inside the buffer.">A<sub>old</sub></span> + <span class="tt" tabindex="0" data-tip="A_vacant: non-built-up land (crops, forest, bare, water) inside the same buffer.">A<sub>vacant</sub></span>)</div>
+    <p style="font-size:14px;margin:0">Each new built-up patch is classed by how much of a narrow ring around it was already built-up. Drag the slider to see how the class changes.</p>
+    <div class="leiplay">
+      <label for="leiS" class="sub">Share of the ring already built-up: <b id="leiV">60</b>%</label>
+      <input type="range" id="leiS" min="0" max="100" value="60">
+      <div class="result" id="leiOut" style="margin-top:4px"></div>
+    </div>
+    <div class="lei">
+      <div class="panel tt-card" tabindex="0" data-tip="The new patch fills a gap inside the existing town. Over half of its surrounding ring is old built-up land. Signals compaction."><svg viewBox="0 0 120 90"><rect x="10" y="10" width="100" height="70" fill="#d7301f" opacity=".8"/><rect x="45" y="32" width="30" height="26" fill="#ffb300" stroke="#fff" stroke-width="2"/></svg><b>Infill</b><br>50 &lt; LEI ≤ 100</div>
+      <div class="panel tt-card" tabindex="0" data-tip="The new patch grows outward from the edge of the existing town. Some, but at most half, of its ring is old built-up land. The usual form of town expansion."><svg viewBox="0 0 120 90"><rect x="10" y="10" width="55" height="70" fill="#d7301f" opacity=".8"/><rect x="65" y="28" width="30" height="34" fill="#ffb300" stroke="#fff" stroke-width="2"/></svg><b>Edge expansion</b><br>0 &lt; LEI ≤ 50</div>
+      <div class="panel tt-card" tabindex="0" data-tip="The new patch touches no existing built-up land: leapfrog or scattered growth, often along roads. Signals sprawl."><svg viewBox="0 0 120 90"><rect x="8" y="10" width="40" height="70" fill="#d7301f" opacity=".8"/><rect x="78" y="30" width="28" height="28" fill="#ffb300" stroke="#fff" stroke-width="2"/></svg><b>Outlying</b><br>LEI = 0</div>
+    </div>
+    <p style="font-size:14px;margin:12px 0 0">For each town and interval, report the area and number of patches of each type, plus the <span class="tt" tabindex="0" data-tip="MEI: the simple average LEI of all new patches in the interval.">mean expansion index (MEI)</span> and the <span class="tt" tabindex="0" data-tip="AWMEI: average LEI weighted by patch area, so large patches count more. Higher values mean more compact growth.">area-weighted mean (AWMEI)</span>, both defined by Liu et al. (2010).</p>
+    <div class="note"><b>Buffer width.</b> Liu et al. (2010) used a 1 m buffer on vector patches; on 30 m Landsat pixels the equivalent is a one-pixel (30 m) ring around each new patch. At exactly LEI = 50 the original wording is slightly ambiguous; its rule list places 50 in edge expansion, which is followed here.</div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="panel" id="c-sdg">
+      <h3 style="margin-top:0">5 · SDG indicator 11.3.1</h3>
+      <div class="formula" style="font-size:16px"><span class="tt" tabindex="0" data-tip="Ratio of land consumption rate to population growth rate.">LCRPGR</span> = <span class="tt" tabindex="0" data-tip="Land consumption rate: ln(Urb_t2 / Urb_t1) / y. Yearly rate at which built-up land grows.">LCR</span> / <span class="tt" tabindex="0" data-tip="Population growth rate: ln(Pop_t2 / Pop_t1) / y. Yearly rate at which population grows.">PGR</span></div>
+      <p style="font-size:14px;margin:0">LCR = ln(<span class="tt" tabindex="0" data-tip="Total built-up area of the town at the start and end years.">Urb<sub>t2</sub>/Urb<sub>t1</sub></span>) / <span class="tt" tabindex="0" data-tip="Number of years between the two measurements. Must be the same for land and population.">y</span> and PGR = ln(<span class="tt" tabindex="0" data-tip="Population living in the same area (the same 3 km buffer) at the same start and end years.">Pop<sub>t2</sub>/Pop<sub>t1</sub></span>) / y (UN-Habitat, 2020).</p>
+      <div class="calc" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">
+        <div><label>Urb t1 (ha)</label><input id="sU1" type="number" value="100"></div>
+        <div><label>Urb t2 (ha)</label><input id="sU2" type="number" value="150"></div>
+        <div><label>Pop t1</label><input id="sP1" type="number" value="10000"></div>
+        <div><label>Pop t2</label><input id="sP2" type="number" value="14000"></div>
+        <div><label>Years (y)</label><input id="sY" type="number" value="20"></div>
+      </div>
+      <p class="sub" style="margin:6px 0 0">Example values, not study data.</p>
+      <div id="sOut" style="margin-top:8px"></div>
+      <div class="ratio-scale"><span style="background:#7b5ea7" class="tt" tabindex="0" data-tip="Zero or negative: population or built-up area fell. Do not read the ratio alone; look at LCR, PGR and built-up area per person separately.">≤ 0</span><span style="background:#2f7d32" class="tt" tabindex="0" data-tip="Below 1: population grows faster than built-up land, so density rises (compact growth). Very low values can mean crowding.">0–1</span><span style="background:#b26a00" class="tt" tabindex="0" data-tip="About 1: land and population grow at the same rate. Not automatically optimal.">≈ 1</span><span style="background:#c0392b" class="tt" tabindex="0" data-tip="Above 1: built-up land grows faster than population, so density falls (sprawl, less efficient land use).">&gt; 1</span></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">Why SDG 11.3.1?</h3>
+      <ul class="why">
+        <li><b>It is the official yardstick.</b> It is the UN indicator for SDG target 11.3, to enhance inclusive and sustainable urbanization by 2030, with UN-Habitat as custodian (UN-Habitat, 2020).</li>
+        <li><b>It measures efficiency, not just growth.</b> Growth rates say how fast towns spread; this ratio says whether they spread faster than their populations, the core question for compact versus sprawling satellite towns.</li>
+        <li><b>It is comparable.</b> The same formula is used worldwide, so the Gusii towns can be set against other Kenyan and African towns. UN-Habitat notes that in a 120-city study urban land grew on average more than three times as fast as urban population.</li>
+        <li><b>It uses data we already have:</b> built-up area from our Landsat maps and population from the census or population grids.</li>
+        <li><b>It speaks to policy.</b> It links growth to county land-use planning and Kenya's SDG reporting, and supports a stronger policy angle for the paper (see objective 4).</li>
+      </ul>
+      <div class="note"><b>Matching land and population.</b> Land and population must cover the same years and the same area (UN-Habitat, 2020). Census years (1999, 2009, 2019) differ from the image years, and census urban-centre counts do not match the 3 km buffers. Population can therefore come from gridded data such as WorldPop or GHS-POP (WorldPop, 2018; Schiavina et al., 2023) summed within each buffer at the image years, with the census as a check, or from census counts interpolated to 2000 and 2020, accepting the boundary mismatch. Built-up area per person is reported alongside the ratio, as UN-Habitat recommends.</div>
+    </div>
+  </div>
+</section>
+
+<section id="open">
+  <h2><span class="n">7</span>Open items for the team</h2>
+  <p class="lede">Ticks are saved in this browser only, so each colleague keeps their own list.</p>
+  <div class="panel"><ul class="checklist" id="todo"></ul></div>
+</section>
+<section id="references">
+  <h2><span class="n">8</span>References</h2>
+  <p class="lede">Every in-text citation on this page links here, and every reference with a DOI or web address opens it in a new tab.</p>
+  <div id="reflist"></div>
+</section>
+</main>
+<footer>Alex Maingi, Brenda Nyanchama Ongera and Kefa M. Otiso, Bowling Green State University. Methods companion to the manuscript "Using Remote Sensing and GIS to Monitor Urban Growth in the Gusii Region of Kenya". Draft for internal discussion; not for circulation outside the research team. Boundaries: OCHA/HDX. Coordinate system: WGS 84.</footer>
+
+<script>
+const GEO = {"W":1000,"H":1130.0,"X0":34.540465899000075,"Y1":-0.339650856999917,"cx":0.9999274073562524,"K":1610.891240637893,"counties":{"Kisii":"M531.7,299.6L529.3,285.9L529.0,270.7L530.6,266.5L520.9,260.9L507.9,264.0L502.2,272.6L446.3,286.9L417.5,299.9L405.3,301.8L398.2,309.0L387.1,311.6L368.1,310.1L355.8,326.9L354.2,334.6L339.3,348.9L334.1,350.9L318.0,351.5L303.8,348.0L295.1,353.4L277.7,350.3L275.0,352.2L273.8,364.5L258.3,381.0L251.0,401.4L233.1,420.5L194.1,423.7L191.5,421.7L193.0,424.6L190.2,424.2L187.5,431.0L177.3,444.0L177.4,454.5L165.3,471.1L155.8,513.5L151.7,517.0L160.7,581.4L165.2,587.0L141.7,626.9L141.6,636.7L144.5,643.2L141.3,653.9L141.1,664.1L137.6,668.9L135.0,716.6L132.4,726.0L132.2,777.7L135.6,781.2L136.3,786.0L129.3,806.5L119.8,805.0L112.8,807.5L113.4,834.5L123.2,857.3L119.2,871.7L119.2,883.8L123.2,890.4L123.1,897.2L133.4,938.1L132.2,970.0L139.0,988.0L148.5,1004.3L153.5,1004.8L162.7,1009.7L174.8,1004.6L198.0,1016.2L205.5,1016.9L209.6,1014.9L222.8,1017.0L253.2,1010.0L280.8,1000.3L281.9,1002.1L324.2,992.7L411.4,969.0L489.4,951.3L523.5,942.6L528.3,939.7L543.6,937.6L606.8,919.9L760.9,883.2L649.0,695.2L642.4,692.6L634.2,684.6L625.8,684.6L616.8,677.3L609.4,674.7L597.1,674.1L592.0,676.0L584.7,662.2L577.0,655.9L559.2,650.8L555.6,646.3L529.4,633.8L485.6,603.8L474.5,590.7L457.1,584.6L455.0,582.1L454.2,572.2L450.9,567.6L431.8,557.6L419.2,561.3L410.6,560.6L406.6,557.4L406.9,551.5L400.3,541.5L396.3,539.6L392.9,544.9L383.6,538.7L400.3,535.6L404.5,524.5L413.3,522.0L424.1,522.7L428.0,520.7L435.7,522.9L437.2,521.5L433.3,516.7L433.6,510.4L435.3,488.4L439.9,476.6L451.1,458.7L467.0,442.8L475.8,422.3L486.4,412.9L497.5,415.4L505.5,414.7L514.0,423.1L526.7,430.0L538.5,429.0L557.8,438.6L561.3,435.2L563.8,427.3L562.8,423.3L550.9,406.5L546.3,403.9L548.6,396.5L535.4,375.5L544.4,348.7L541.1,345.6L540.3,330.3L532.2,313.2L531.7,299.6Z","Nyamira":"M772.2,112.8L738.9,141.4L687.0,162.5L644.0,198.7L629.3,207.7L588.3,226.4L548.8,235.4L513.0,262.2L520.9,260.9L530.6,266.5L529.0,270.7L529.3,285.9L532.2,313.2L540.3,330.3L541.1,345.6L544.4,348.7L535.4,375.5L548.6,396.5L546.3,403.9L550.9,406.5L562.8,423.3L562.8,432.3L557.8,438.6L538.5,429.0L526.7,430.0L514.0,423.1L505.5,414.7L497.5,415.4L486.4,412.9L475.8,422.3L467.0,442.8L451.1,458.7L439.9,476.6L435.3,488.4L433.6,510.4L433.3,516.7L437.2,521.5L435.7,522.9L428.0,520.7L424.1,522.7L413.3,522.0L404.5,524.5L400.3,535.6L383.6,538.7L392.9,544.9L396.3,539.6L400.3,541.5L406.9,551.5L406.6,557.4L410.6,560.6L419.2,561.3L431.8,557.6L450.9,567.6L454.2,572.2L455.0,582.1L457.1,584.6L474.5,590.7L485.6,603.8L529.4,633.8L555.6,646.3L559.2,650.8L577.0,655.9L584.7,662.2L592.0,676.0L597.1,674.1L609.4,674.7L616.8,677.3L625.8,684.6L634.2,684.6L642.4,692.6L649.0,695.2L760.9,883.2L762.1,878.9L759.7,869.7L769.1,856.0L773.0,853.4L778.6,861.0L781.1,858.8L780.7,836.3L774.7,817.9L779.8,814.9L791.2,813.4L811.7,826.2L887.2,743.0L817.4,591.0L821.0,581.4L836.9,572.0L849.9,570.9L856.5,565.7L851.7,552.4L841.2,540.7L841.8,531.9L832.7,521.6L828.6,507.5L831.6,497.5L830.2,488.7L835.7,475.8L842.7,470.7L843.7,464.7L832.1,447.6L833.6,441.1L840.8,429.6L839.5,421.3L831.3,411.3L827.7,400.6L823.8,395.4L820.2,374.2L817.9,370.6L821.9,360.2L820.7,346.4L823.0,343.6L820.8,334.5L821.7,330.2L824.7,328.1L819.9,316.5L824.0,314.2L825.0,310.1L821.6,299.2L817.5,294.9L831.4,267.0L824.7,255.3L819.4,252.8L811.0,255.6L793.2,252.1L795.0,230.4L803.6,229.8L805.8,222.5L808.9,200.4L808.1,187.1L814.1,181.3L811.7,176.1L812.5,167.5L802.2,155.1L802.1,143.2L794.3,129.3L782.9,117.7L773.8,116.6L772.2,112.8Z"},"neigh":[{"name":"Bomet","d":"M1503.1,95.9L1486.5,106.4L1469.9,133.9L1449.4,146.6L1428.2,185.0L1415.1,183.1L1403.2,186.1L1393.5,195.0L1375.9,193.2L1362.4,214.1L1353.6,213.0L1346.9,224.4L1334.4,231.6L1324.1,229.8L1322.7,131.6L1308.0,143.2L1284.2,148.3L1294.1,134.1L1315.4,126.1L1323.0,117.2L1322.3,109.1L1305.4,111.6L1278.7,107.4L1261.2,127.8L1245.3,129.0L1228.6,136.1L1212.3,133.7L1202.5,124.8L1190.1,126.4L1187.0,122.9L1161.4,133.4L1144.4,127.7L1135.6,132.1L1114.1,132.7L1109.0,150.1L1092.3,176.3L1090.9,184.4L1076.7,202.4L1096.8,212.3L1095.9,216.0L1086.5,223.6L1066.3,228.5L1050.6,228.3L1041.0,233.3L1032.6,229.6L1026.2,250.0L1028.1,258.5L1051.3,269.7L1045.4,286.9L1051.3,295.4L1060.4,298.9L1062.5,307.1L1058.7,316.6L1072.2,334.6L1056.9,359.8L1055.3,378.4L1083.0,406.0L1102.1,414.4L1108.2,430.1L1107.0,442.2L1059.9,478.6L1055.3,489.8L1028.7,502.3L1027.2,508.2L953.7,512.6L941.7,518.5L936.1,517.9L932.8,509.2L925.1,504.7L889.8,511.1L869.5,500.3L874.1,486.0L869.4,479.6L873.4,480.3L873.1,470.3L881.6,457.0L875.1,452.7L880.1,432.3L871.9,427.4L873.6,416.4L852.7,417.7L842.0,452.5L834.2,451.0L843.6,466.6L830.2,488.7L829.0,509.6L832.7,521.6L841.8,531.9L841.2,540.7L851.7,552.4L856.5,565.7L821.0,581.4L817.4,591.0L887.2,743.0L811.7,826.2L791.2,813.4L774.7,817.9L780.7,836.3L781.1,858.8L778.6,861.0L773.0,853.4L769.1,856.0L759.7,869.7L760.9,883.2L873.3,909.9L926.1,956.9L928.0,954.7L1128.2,1119.9L1140.6,1116.7L1145.1,1106.0L1150.4,1108.8L1156.0,1106.4L1160.6,1095.8L1165.6,1094.1L1176.9,1098.8L1175.1,1093.3L1186.8,1090.9L1193.5,1080.9L1198.4,1083.9L1216.6,1073.8L1221.7,1067.0L1228.9,1069.2L1236.2,1061.9L1243.5,1062.1L1242.1,1053.6L1248.8,1052.3L1246.2,1049.9L1254.1,1041.8L1268.2,1039.2L1277.6,1022.3L1287.5,1027.4L1286.8,1021.3L1297.7,1015.3L1305.1,1026.9L1303.5,1017.5L1311.7,1011.2L1318.9,1016.6L1325.5,1013.5L1329.7,1020.2L1336.4,1018.5L1335.6,1010.9L1341.1,1013.4L1349.0,998.4L1375.8,990.8L1381.3,993.0L1390.2,979.2L1418.9,973.4L1418.0,967.6L1422.7,966.2L1419.2,958.3L1424.6,957.6L1426.3,953.4L1423.9,937.4L1420.9,936.0L1424.2,929.9L1429.5,929.9L1423.0,909.9L1431.3,908.7L1433.5,895.4L1441.7,897.1L1449.1,892.2L1446.7,880.7L1453.7,882.2L1458.3,872.7L1464.1,872.0L1464.1,876.0L1470.7,870.4L1473.8,874.7L1473.6,863.5L1484.1,857.6L1483.3,842.0L1493.9,841.9L1494.5,838.4L1501.0,836.5L1499.3,830.6L1508.7,827.2L1509.2,821.6L1512.0,822.0L1508.9,813.7L1511.9,804.2L1524.2,794.1L1524.7,789.3L1535.9,786.0L1540.3,778.8L1547.7,780.8L1561.6,777.2L1566.5,767.3L1578.3,765.5L1579.7,754.7L1589.2,754.8L1620.5,721.6L1600.8,706.7L1559.0,701.2L1514.7,683.7L1427.2,614.9L1380.0,490.7L1686.2,398.8L1503.1,95.9Z","lab":[35.23845882,-0.71609482]},{"name":"Homa Bay","d":"M354.4,-44.9L346.0,-80.2L265.0,-133.5L-16.3,-111.2L-191.0,-7.8L-356.0,130.6L-372.7,139.5L-391.9,143.0L-413.6,138.9L-434.6,121.9L-483.6,-2.0L-954.4,-2.5L-992.4,203.4L-999.3,342.2L-1004.2,367.5L-990.0,749.3L-742.4,750.0L-734.8,721.4L-729.5,716.8L-689.7,711.8L-678.6,705.7L-638.2,702.9L-624.7,687.9L-598.1,681.5L-564.9,654.8L-549.4,648.8L-526.9,688.7L-495.6,712.6L-480.5,740.5L-463.7,758.8L-460.8,772.7L-437.6,779.9L-410.7,782.2L-387.4,804.4L-370.2,830.7L-354.2,846.4L-347.7,848.3L-328.4,841.6L-325.9,833.3L-320.5,830.0L-276.7,824.5L-271.3,815.4L-260.1,812.8L-256.1,815.7L-236.8,786.2L-245.2,777.2L-246.6,767.2L-231.0,771.2L-181.1,797.6L-123.5,841.7L-121.6,797.0L-94.1,741.1L-88.6,720.3L-35.9,671.7L-13.7,645.4L-6.7,626.1L-14.1,620.9L-10.0,616.7L-10.0,584.0L15.5,552.5L20.0,540.7L30.1,535.1L25.1,522.6L62.5,514.4L68.5,502.5L78.0,499.0L104.5,501.9L110.5,499.1L137.2,506.9L153.3,517.2L165.3,471.1L175.5,458.7L177.3,444.0L193.0,424.6L191.5,421.7L233.1,420.5L251.0,401.4L258.3,381.0L273.8,364.5L277.7,350.3L295.1,353.4L303.8,348.0L335.3,350.6L352.1,337.2L368.1,310.1L398.2,309.0L405.3,301.8L446.3,286.9L502.2,272.6L507.9,264.0L548.8,235.4L588.3,226.4L629.3,207.7L687.0,162.5L738.9,141.4L772.2,112.8L774.4,103.4L769.0,98.0L768.7,90.4L757.3,79.9L744.7,102.6L722.8,108.1L717.7,116.6L710.1,117.3L699.7,110.3L687.8,115.6L682.9,113.4L677.7,119.3L660.2,120.2L637.1,112.0L628.0,113.4L626.1,98.5L601.7,99.2L600.9,88.1L605.2,76.6L602.4,71.1L574.6,85.1L570.5,84.0L560.3,95.8L555.3,87.8L542.6,90.2L525.5,84.9L519.2,89.5L512.4,85.5L513.9,82.0L480.9,82.4L471.6,75.3L458.0,75.0L454.1,72.3L458.7,67.7L453.1,60.1L454.3,48.1L435.4,23.7L435.4,16.4L429.3,21.0L415.3,20.0L412.1,14.2L402.9,10.3L407.3,4.1L405.2,-0.0L394.9,0.7L391.0,-13.0L402.3,-16.1L393.1,-30.8L388.0,-31.3L384.7,-38.7L378.4,-38.6L366.9,-49.9L354.4,-44.9Z","lab":[34.31453245,-0.56240265]},{"name":"Kericho","d":"M1476.9,-566.1L1477.8,-570.0L1498.9,-579.9L1491.3,-592.1L1441.1,-591.0L1445.9,-579.3L1406.4,-555.7L1391.7,-513.0L1423.3,-424.7L1386.1,-410.2L1339.2,-374.3L1285.4,-372.7L1235.8,-412.6L1190.6,-390.4L1105.0,-380.1L1104.7,-374.9L1118.6,-357.2L1148.7,-356.5L1175.9,-305.5L1179.2,-304.6L1188.7,-315.0L1217.2,-266.7L1272.9,-265.7L1273.5,-240.4L1292.9,-167.7L1263.4,-154.0L1258.9,-149.1L1263.6,-143.5L1256.5,-150.5L1245.4,-149.1L1234.3,-162.7L1222.8,-166.6L1177.3,-167.2L1168.5,-171.5L1160.4,-180.1L1163.8,-190.0L1149.7,-197.6L1139.1,-210.4L1141.2,-214.0L1136.3,-222.5L1131.1,-221.5L1128.1,-227.4L1122.0,-226.1L1114.6,-235.8L1105.8,-233.3L1093.2,-238.2L1087.3,-267.7L1058.5,-288.2L1047.7,-288.1L1040.3,-293.2L1037.6,-291.7L1039.4,-287.4L1033.7,-284.4L1014.6,-287.8L1008.9,-283.7L1010.6,-288.9L1005.4,-288.9L993.0,-282.9L974.3,-289.2L962.5,-288.1L955.8,-299.4L946.3,-299.4L906.1,-225.4L856.1,-213.3L842.6,-199.9L832.7,-168.1L829.0,-115.7L819.9,-69.7L778.1,-28.1L752.5,-13.3L747.7,25.9L756.5,78.2L768.7,90.4L769.0,98.0L774.4,103.4L773.8,116.6L782.9,117.7L794.3,129.3L802.1,143.2L802.2,155.1L812.5,167.5L814.1,181.3L808.1,187.1L805.8,222.5L803.6,229.8L795.0,230.4L793.2,252.1L811.0,255.6L819.4,252.8L824.7,255.3L831.4,267.0L817.5,294.9L825.0,310.1L819.9,316.5L824.7,328.1L820.8,334.5L821.9,360.2L817.9,370.6L823.8,395.4L840.7,427.3L832.1,447.6L842.0,452.5L852.7,417.7L873.6,416.4L871.9,427.4L880.1,432.3L875.1,452.7L881.6,457.0L873.1,470.3L873.4,480.3L869.4,479.6L874.1,486.0L869.1,498.6L886.2,510.3L914.2,508.9L923.8,504.4L932.8,509.2L936.1,517.9L941.7,518.5L953.7,512.6L1027.2,508.2L1028.7,502.3L1055.3,489.8L1059.9,478.6L1108.1,440.8L1108.2,430.1L1102.1,414.4L1083.0,406.0L1055.3,378.4L1056.9,359.8L1072.2,334.6L1058.7,316.6L1062.5,307.1L1060.4,298.9L1051.3,295.4L1045.4,286.9L1051.3,269.7L1028.1,258.5L1026.2,250.0L1032.6,229.6L1041.0,233.3L1050.6,228.3L1066.3,228.5L1086.5,223.6L1095.9,216.0L1096.8,212.3L1076.7,202.4L1090.9,184.4L1092.3,176.3L1109.0,150.1L1114.1,132.7L1135.6,132.1L1144.4,127.7L1161.4,133.4L1187.0,122.9L1190.1,126.4L1202.5,124.8L1212.3,133.7L1228.6,136.1L1245.3,129.0L1261.2,127.8L1278.7,107.4L1305.4,111.6L1322.3,109.1L1323.0,117.2L1315.4,126.1L1294.1,134.1L1284.2,148.3L1308.0,143.2L1322.7,131.6L1324.1,229.8L1334.4,231.6L1346.9,224.4L1353.6,213.0L1362.4,214.1L1375.9,193.2L1393.5,195.0L1403.2,186.1L1415.1,183.1L1428.2,185.0L1449.4,146.6L1469.9,133.9L1486.5,106.4L1501.5,96.4L1455.2,13.0L1406.9,-62.4L1468.4,-85.0L1498.4,-102.1L1554.6,-116.1L1584.9,-114.4L1592.5,-130.8L1640.3,-109.2L1662.0,-94.1L1657.2,-60.2L1676.2,-52.3L1682.5,-78.9L1693.9,-90.4L1696.2,-102.8L1709.5,-91.5L1716.1,-75.2L1724.9,-83.6L1735.8,-81.9L1738.5,-75.4L1756.9,-85.7L1757.4,-104.3L1779.6,-112.2L1787.5,-121.0L1799.5,-171.9L1796.0,-192.9L1799.6,-198.8L1796.0,-207.0L1798.3,-218.1L1806.4,-219.0L1810.1,-236.5L1827.5,-245.9L1813.1,-252.0L1820.2,-283.7L1814.2,-287.7L1796.2,-285.0L1782.2,-306.3L1771.1,-308.0L1757.1,-304.4L1749.4,-307.4L1733.6,-301.6L1727.0,-294.9L1722.6,-296.6L1715.2,-301.5L1708.5,-316.2L1707.2,-334.7L1702.9,-339.8L1704.9,-353.1L1712.6,-351.9L1724.7,-358.3L1726.9,-371.5L1743.9,-384.1L1741.3,-393.6L1729.5,-402.8L1733.6,-407.9L1731.6,-415.1L1745.3,-421.2L1770.5,-451.6L1766.1,-463.2L1770.1,-471.9L1760.1,-492.5L1723.7,-499.4L1680.2,-538.6L1616.2,-537.5L1582.5,-572.7L1572.3,-572.3L1568.1,-561.5L1543.4,-563.8L1538.6,-570.0L1529.9,-572.0L1512.6,-572.6L1476.9,-566.1Z","lab":[35.22599737,-0.31668251]},{"name":"Kisumu","d":"M428.5,-521.5L434.1,-527.1L433.7,-540.2L467.5,-588.5L448.6,-584.4L434.1,-567.4L420.6,-561.4L395.8,-538.3L386.9,-520.9L377.6,-524.4L360.3,-523.6L355.9,-513.6L339.1,-496.0L333.2,-512.2L320.9,-509.6L298.6,-541.3L282.2,-534.7L272.5,-517.0L250.1,-518.6L238.9,-509.0L246.1,-526.1L238.4,-532.7L210.8,-525.5L140.4,-555.0L117.1,-550.4L117.7,-554.9L109.4,-555.8L99.9,-568.6L78.1,-551.2L82.6,-538.9L68.5,-508.0L68.6,-496.7L58.3,-489.7L48.1,-488.6L39.9,-482.9L38.0,-485.2L32.3,-499.9L37.7,-504.7L33.3,-514.1L36.4,-519.2L23.4,-519.3L11.6,-511.9L-12.0,-524.4L-17.5,-516.1L-90.1,-497.0L-112.3,-482.7L-138.4,-472.3L-186.0,-439.4L-200.4,-420.6L-202.0,-395.7L-185.0,-354.0L-175.0,-313.5L-92.4,-66.1L-16.3,-111.2L265.0,-133.5L346.0,-80.2L354.4,-44.9L366.9,-49.9L378.4,-38.6L384.7,-38.7L388.0,-31.3L393.1,-30.8L402.3,-16.1L391.0,-13.0L394.9,0.7L405.2,-0.0L407.3,4.1L402.9,10.3L416.7,20.7L429.3,21.0L435.4,16.4L435.4,23.7L454.3,48.1L453.1,60.1L458.6,66.0L454.1,72.3L456.4,74.3L471.6,75.3L480.9,82.4L513.9,82.0L512.4,85.5L519.2,89.5L525.5,84.9L542.6,90.2L555.3,87.8L560.3,95.8L570.5,84.0L574.6,85.1L602.4,71.1L605.2,76.6L600.9,88.1L601.7,99.2L626.1,98.5L628.0,113.4L637.1,112.0L660.2,120.2L674.5,119.8L682.9,116.9L682.9,113.4L687.8,115.6L699.7,110.3L711.5,117.5L717.7,116.6L722.8,108.1L744.7,102.6L757.3,79.9L747.7,25.9L752.5,-13.3L778.1,-28.1L819.9,-69.7L829.0,-115.7L832.7,-168.1L842.6,-199.9L856.1,-213.3L906.1,-225.4L946.3,-299.4L955.8,-299.4L962.5,-288.1L974.3,-289.2L993.0,-282.9L1005.4,-288.9L1010.6,-288.9L1008.9,-283.7L1014.6,-287.8L1033.7,-284.4L1039.4,-287.4L1037.6,-291.7L1040.3,-293.2L1068.6,-282.7L1068.9,-278.1L1087.3,-267.7L1093.2,-238.2L1105.8,-233.3L1114.6,-235.8L1122.0,-226.1L1128.1,-227.4L1131.1,-221.5L1136.3,-222.5L1141.2,-214.0L1139.1,-210.4L1149.7,-197.6L1163.8,-190.0L1160.4,-180.1L1163.2,-175.6L1174.5,-167.8L1222.8,-166.6L1234.3,-162.7L1245.4,-149.1L1256.5,-150.5L1263.6,-143.5L1258.9,-149.1L1263.4,-154.0L1292.9,-167.7L1273.5,-240.4L1272.9,-265.7L1217.2,-266.7L1188.7,-315.0L1179.2,-304.6L1175.9,-305.5L1148.7,-356.5L1118.6,-357.2L1104.7,-374.9L1105.5,-442.6L1096.8,-490.5L1088.2,-492.1L1086.5,-497.7L1072.8,-504.9L1053.3,-509.1L1042.5,-504.1L1032.4,-506.9L1029.0,-502.6L1019.5,-504.7L1008.2,-499.1L1000.0,-501.5L995.2,-490.7L983.6,-488.6L977.2,-496.8L904.8,-543.7L902.2,-538.2L906.2,-513.3L895.1,-502.0L889.8,-479.6L880.2,-471.0L860.1,-462.2L845.3,-443.0L839.7,-456.1L835.9,-455.7L835.5,-463.7L751.7,-463.8L752.6,-502.9L721.7,-519.5L721.6,-512.4L705.2,-511.5L682.3,-498.4L670.9,-508.3L663.7,-507.2L666.8,-501.5L633.8,-492.8L616.6,-492.1L610.5,-497.4L611.6,-508.5L593.6,-505.2L564.9,-510.5L462.5,-505.6L432.5,-515.2L428.5,-521.5Z","lab":[34.77732898,-0.19437981]},{"name":"Migori","d":"M86.0,499.2L68.5,502.5L62.5,514.4L25.1,522.6L30.1,535.1L20.0,540.7L15.5,552.5L-10.0,584.0L-10.0,616.7L-14.1,620.9L-6.7,626.1L-13.7,645.4L-35.9,671.7L-88.6,720.3L-94.1,741.1L-121.6,797.0L-123.5,841.7L-181.1,797.6L-231.0,771.2L-246.6,767.2L-245.2,777.2L-236.8,786.2L-256.1,815.7L-260.1,812.8L-271.3,815.4L-276.7,824.5L-320.5,830.0L-325.9,833.3L-328.4,841.6L-347.7,848.3L-354.2,846.4L-370.2,830.7L-387.4,804.4L-410.7,782.2L-437.6,779.9L-460.8,772.7L-463.7,758.8L-480.5,740.5L-495.6,712.6L-526.9,688.7L-549.4,648.8L-564.9,654.8L-598.1,681.5L-624.7,687.9L-638.2,702.9L-678.6,705.7L-689.7,711.8L-729.5,716.8L-734.8,721.4L-742.4,750.0L-990.0,749.3L-976.9,1063.9L-843.2,1064.2L-827.3,1079.9L-822.8,1120.6L-816.8,1128.5L-805.5,1134.2L-796.5,1133.5L-740.2,1095.7L-117.1,1447.8L-40.6,1487.6L22.4,1526.9L306.2,1686.7L263.0,1511.6L254.2,1488.6L236.1,1403.7L214.4,1401.6L210.0,1381.4L202.3,1378.0L194.9,1367.7L182.4,1362.8L182.8,1348.2L160.1,1326.5L136.0,1312.9L149.7,1286.4L145.4,1264.7L133.1,1248.6L127.4,1216.5L120.4,1208.9L126.4,1188.6L98.7,1159.1L84.6,1131.1L79.9,1089.9L162.7,1009.7L148.5,1004.3L132.2,970.0L133.4,938.1L119.2,883.8L123.2,857.3L113.4,834.5L112.8,807.5L129.3,806.5L136.3,786.0L132.2,777.7L132.4,726.0L137.6,668.9L144.5,643.2L141.7,626.9L165.2,587.0L160.7,581.4L151.7,517.0L137.2,506.9L110.5,499.1L104.5,501.9L86.0,499.2Z","lab":[34.3091728,-1.01870394]},{"name":"Nandi","d":"M887.7,-1423.2L812.1,-1454.2L502.0,-1429.6L590.8,-1361.7L592.7,-1339.5L617.8,-1316.0L669.4,-1219.2L667.5,-1144.4L657.5,-1117.9L638.8,-1128.4L639.3,-1123.8L647.5,-1068.8L703.7,-948.2L705.5,-936.8L670.1,-936.6L649.0,-884.5L625.8,-884.8L612.8,-839.9L605.1,-826.7L611.9,-821.4L601.7,-799.0L581.5,-794.9L553.9,-780.4L549.5,-770.1L536.1,-763.1L514.0,-742.7L509.7,-723.6L513.3,-714.6L510.4,-699.8L514.1,-682.6L496.8,-661.0L493.5,-652.6L497.4,-644.7L481.9,-623.0L476.2,-599.6L461.0,-597.6L451.2,-603.5L433.1,-594.5L432.3,-585.1L425.5,-583.2L415.6,-588.7L401.6,-579.3L395.3,-569.2L388.0,-567.7L383.2,-558.6L358.5,-546.2L351.1,-563.7L344.1,-564.9L332.6,-555.2L324.2,-556.2L321.5,-545.2L329.1,-521.4L334.7,-521.7L336.7,-516.6L331.4,-513.0L339.1,-496.0L355.9,-513.6L360.3,-523.6L377.6,-524.4L386.9,-520.9L395.8,-538.3L420.6,-561.4L434.1,-567.4L448.6,-584.4L467.5,-588.5L433.7,-540.2L434.1,-527.1L428.5,-521.5L432.5,-515.2L462.5,-505.6L564.9,-510.5L593.6,-505.2L611.6,-508.5L610.5,-497.4L616.6,-492.1L633.8,-492.8L666.8,-501.5L663.7,-507.2L670.9,-508.3L682.3,-498.4L705.2,-511.5L721.6,-512.4L721.7,-519.5L752.6,-502.9L751.7,-463.8L835.5,-463.7L835.9,-455.7L839.7,-456.1L845.3,-443.0L860.1,-462.2L880.2,-471.0L889.8,-479.6L895.1,-502.0L906.2,-513.3L902.2,-538.2L904.8,-543.7L977.2,-496.8L983.6,-488.6L995.2,-490.7L1000.0,-501.5L1008.2,-499.1L1019.5,-504.7L1029.0,-502.6L1032.4,-506.9L1042.5,-504.1L1053.3,-509.1L1072.8,-504.9L1086.5,-497.7L1091.7,-490.6L1096.3,-492.4L1105.5,-442.6L1105.0,-380.1L1190.6,-390.4L1235.8,-412.6L1285.4,-372.7L1339.2,-374.3L1386.1,-410.2L1423.3,-424.7L1391.7,-513.0L1406.4,-555.7L1445.9,-579.3L1441.1,-591.0L1391.1,-593.8L1368.8,-606.3L1334.7,-616.8L1299.8,-646.7L1303.5,-652.8L1319.0,-652.5L1327.0,-666.4L1338.7,-664.6L1363.6,-732.1L1359.2,-735.8L1349.6,-733.7L1345.5,-736.7L1335.7,-753.7L1314.3,-758.6L1278.5,-777.6L1281.3,-804.3L1291.6,-823.6L1289.4,-860.9L1323.2,-855.4L1329.0,-848.9L1329.9,-869.3L1316.8,-886.4L1315.2,-894.1L1291.0,-880.6L1265.4,-913.2L1258.9,-915.9L1242.6,-900.4L1206.9,-922.7L1107.7,-1067.3L1052.7,-1161.9L1025.0,-1225.2L1015.3,-1232.8L982.1,-1283.5L968.9,-1309.6L986.0,-1332.7L997.5,-1363.1L1008.0,-1428.2L992.2,-1416.5L961.2,-1413.2L956.6,-1421.9L927.5,-1428.2L916.4,-1433.4L909.5,-1443.1L900.6,-1417.9L887.7,-1423.2Z","lab":[35.12387568,0.22735237]},{"name":"Narok","d":"M2053.5,218.1L2056.2,204.3L2049.6,188.1L2025.1,186.5L2020.2,204.6L2021.8,217.8L1995.3,281.1L1987.5,319.5L1934.3,308.0L1924.6,313.1L1907.7,336.8L1887.9,345.1L1887.2,366.2L1891.2,373.7L1888.5,383.9L1883.0,396.8L1857.6,423.2L1851.8,447.6L1845.0,456.6L1846.5,482.5L1839.5,494.6L1839.5,503.1L1832.1,515.3L1824.5,514.6L1819.3,521.1L1814.4,528.6L1811.4,548.0L1794.1,557.1L1782.1,584.3L1774.8,582.3L1754.0,555.7L1723.8,535.7L1706.9,511.9L1686.2,398.8L1380.0,490.7L1427.2,614.9L1514.7,683.7L1559.0,701.2L1600.8,706.7L1620.5,721.6L1589.2,754.8L1579.7,754.7L1578.3,765.5L1566.5,767.3L1561.6,777.2L1547.7,780.8L1540.3,778.8L1535.9,786.0L1524.7,789.3L1524.2,794.1L1511.9,804.2L1508.9,813.7L1512.0,822.0L1509.2,821.6L1508.7,827.2L1499.3,830.6L1501.0,836.5L1494.5,838.4L1493.9,841.9L1483.3,842.0L1484.1,857.6L1473.6,863.5L1473.8,874.7L1470.7,870.4L1464.1,876.0L1464.1,872.0L1458.3,872.7L1453.7,882.2L1446.7,880.7L1449.1,892.2L1441.7,897.1L1433.5,895.4L1431.3,908.7L1423.0,909.9L1429.5,929.9L1424.2,929.9L1420.9,936.0L1423.9,937.4L1426.3,953.4L1424.6,957.6L1419.2,958.3L1422.7,966.2L1418.0,967.6L1418.9,973.4L1390.2,979.2L1381.3,993.0L1375.8,990.8L1349.0,998.4L1341.1,1013.4L1335.6,1010.9L1336.4,1018.5L1329.7,1020.2L1325.5,1013.5L1318.9,1016.6L1311.7,1011.2L1303.5,1017.5L1305.1,1026.9L1297.7,1015.3L1286.8,1021.3L1287.5,1027.4L1277.6,1022.3L1268.2,1039.2L1254.1,1041.8L1246.2,1049.9L1248.8,1052.3L1242.1,1053.6L1243.5,1062.1L1236.2,1061.9L1228.9,1069.2L1221.7,1067.0L1216.6,1073.8L1198.4,1083.9L1193.5,1080.9L1186.8,1090.9L1175.1,1093.3L1176.9,1098.8L1165.6,1094.1L1160.6,1095.8L1156.0,1106.4L1150.4,1108.8L1145.1,1106.0L1140.6,1116.7L1134.1,1120.1L1124.7,1118.1L928.0,954.7L926.1,956.9L873.3,909.9L760.9,883.2L222.8,1017.0L198.0,1016.2L174.8,1004.6L162.7,1009.7L79.9,1089.9L84.6,1131.1L98.7,1159.1L126.4,1188.6L120.4,1208.9L127.4,1216.5L133.1,1248.6L145.4,1264.7L149.7,1286.4L136.0,1312.9L160.1,1326.5L182.8,1348.2L182.4,1362.8L194.9,1367.7L202.3,1378.0L210.0,1381.4L214.4,1401.6L236.1,1403.7L254.2,1488.6L263.0,1511.6L306.8,1690.2L1063.1,2119.8L2351.2,2843.1L2351.2,2806.5L2393.9,2806.8L2394.0,2744.0L2387.5,2741.8L2384.7,2731.8L2391.5,2712.9L2396.1,2716.7L2397.1,2692.6L2400.5,2694.9L2409.2,2681.6L2402.1,2673.9L2408.3,2672.5L2409.7,2647.7L2414.7,2632.9L2413.1,2618.3L2417.2,2607.0L2409.1,2589.7L2415.6,2585.2L2419.3,2572.6L2415.7,2562.8L2408.7,2557.4L2410.4,2544.0L2406.1,2545.2L2400.3,2535.3L2418.8,2528.5L2420.7,2521.0L2415.5,2522.0L2402.7,2515.4L2392.5,2496.0L2402.4,2490.8L2408.0,2501.4L2412.0,2496.7L2409.8,2477.6L2417.2,2475.4L2422.8,2478.4L2433.7,2464.0L2428.5,2455.1L2431.8,2443.2L2428.2,2430.8L2431.1,2420.8L2416.4,2404.3L2420.6,2398.5L2411.7,2386.0L2398.8,2394.5L2396.4,2368.0L2386.0,2362.3L2377.7,2363.8L2377.2,2353.7L2392.8,2343.0L2387.2,2336.0L2395.0,2333.9L2400.3,2321.3L2397.8,2316.8L2383.1,2311.4L2401.0,2297.0L2400.2,2285.1L2408.4,2289.2L2403.1,2274.9L2407.8,2269.4L2408.3,2256.5L2417.8,2250.0L2419.8,2236.7L2425.6,2241.3L2429.4,2238.0L2420.1,2205.4L2428.3,2195.1L2440.1,2203.6L2445.3,2190.6L2455.6,2185.8L2452.7,2175.6L2444.0,2170.5L2446.3,2165.2L2438.7,2157.7L2443.8,2154.9L2443.9,2139.9L2435.3,2133.4L2437.1,2125.1L2432.1,2115.0L2425.4,2111.2L2426.9,2105.4L2435.6,2102.8L2432.3,2098.6L2446.4,2066.5L2444.1,2059.2L2435.5,2056.6L2447.3,2056.3L2455.8,2051.3L2452.7,2042.2L2458.7,2039.9L2470.5,2013.4L2478.8,2017.6L2480.3,1999.3L2486.6,1995.6L2489.8,1987.5L2487.0,1963.7L2470.8,1935.4L2445.5,1862.9L2430.2,1853.0L2911.1,1341.6L2891.6,1137.3L2776.3,923.2L2682.9,953.2L2664.9,923.7L2650.7,921.1L2656.3,913.5L2654.9,909.0L2626.3,857.2L2607.2,800.5L2655.9,749.0L2659.7,717.0L2648.0,702.0L2660.0,681.6L2655.4,681.7L2645.6,671.7L2611.6,653.0L2607.3,632.1L2599.3,617.1L2598.4,600.9L2587.1,595.2L2580.8,599.7L2574.8,596.2L2512.1,539.5L2508.2,485.1L2435.5,522.3L2397.8,547.4L2370.7,522.4L2265.3,602.6L2244.6,592.2L2240.5,589.7L2239.0,571.5L2178.9,495.3L2155.1,497.2L2152.3,481.4L2217.3,477.3L2273.0,526.4L2324.1,470.2L2275.1,369.7L2268.8,365.7L2267.4,351.7L2262.9,348.0L2248.2,349.7L2239.0,336.0L2209.5,333.9L2198.4,329.4L2173.9,296.2L2110.9,259.3L2082.8,247.0L2093.1,215.6L2089.7,206.4L2082.1,205.6L2075.8,215.5L2053.7,220.7L2053.5,218.1Z","lab":[35.4763579,-1.2798779]},{"name":"Siaya","d":"M-444.8,-1043.9L-467.6,-1051.8L-472.8,-1048.9L-490.4,-1017.9L-539.5,-1008.4L-543.0,-967.9L-547.1,-980.7L-571.1,-992.5L-577.0,-1008.9L-591.0,-1024.6L-613.7,-1031.6L-615.1,-1015.7L-647.6,-961.8L-682.4,-938.2L-683.2,-900.0L-694.2,-878.5L-692.8,-870.3L-701.0,-848.2L-690.2,-830.9L-691.5,-806.5L-688.9,-789.3L-685.8,-788.6L-690.4,-768.3L-704.7,-750.3L-701.5,-766.3L-710.4,-766.9L-724.9,-751.0L-732.0,-751.4L-735.1,-745.0L-754.3,-738.7L-752.0,-715.1L-763.9,-693.0L-802.7,-547.7L-823.0,-518.4L-845.6,-502.5L-952.1,-504.4L-897.8,-339.7L-954.4,-2.5L-483.6,-2.0L-434.6,121.9L-413.6,138.9L-391.9,143.0L-378.2,141.2L-358.6,132.5L-191.0,-7.8L-92.4,-66.1L-175.0,-313.5L-185.0,-354.0L-202.0,-395.7L-200.4,-420.6L-175.8,-448.0L-153.6,-459.4L-138.4,-472.3L-112.3,-482.7L-88.6,-497.7L-17.5,-516.1L1.1,-540.0L1.4,-545.6L-10.9,-554.9L5.5,-564.0L4.3,-571.9L12.5,-578.6L14.5,-604.0L19.2,-607.7L20.5,-618.7L25.4,-624.9L31.3,-624.5L26.7,-639.4L29.2,-666.3L21.9,-690.7L26.5,-696.1L23.4,-710.3L28.2,-721.8L23.1,-722.2L16.1,-730.2L5.7,-731.5L10.8,-736.9L18.9,-737.7L18.3,-744.8L23.0,-752.7L7.3,-770.6L2.8,-771.0L-10.3,-767.1L-18.1,-753.2L-24.7,-748.8L-44.2,-753.5L-50.8,-737.7L-66.1,-749.4L-65.1,-744.7L-70.8,-743.2L-59.8,-733.8L-70.1,-726.7L-74.7,-711.2L-86.9,-716.1L-106.7,-713.6L-106.8,-729.0L-99.8,-729.9L-99.9,-734.2L-123.0,-745.4L-133.1,-746.2L-135.3,-757.5L-109.6,-758.6L-92.8,-770.7L-90.5,-774.0L-94.3,-791.3L-104.6,-798.9L-117.9,-801.2L-171.2,-782.1L-186.3,-792.2L-170.0,-800.4L-159.9,-815.1L-165.5,-825.1L-178.7,-834.3L-179.3,-841.6L-184.4,-846.6L-169.2,-871.8L-152.7,-874.4L-143.3,-881.2L-156.6,-898.6L-180.8,-889.7L-192.4,-876.2L-208.6,-867.6L-220.1,-849.0L-250.6,-837.0L-241.6,-859.7L-239.3,-881.5L-241.4,-896.1L-252.1,-915.9L-230.2,-923.5L-226.8,-933.9L-229.9,-950.6L-225.0,-969.7L-245.2,-990.1L-232.3,-1001.8L-235.1,-1012.3L-253.6,-1029.3L-259.3,-1039.8L-271.4,-1044.6L-279.9,-1036.8L-334.5,-1048.1L-404.7,-1043.1L-425.0,-1047.9L-444.8,-1043.9Z","lab":[34.19988707,-0.05767351]},{"name":"Vihiga","d":"M573.2,-879.3L568.4,-883.0L563.7,-878.4L559.4,-879.4L555.1,-874.3L558.2,-870.4L555.4,-866.8L535.3,-871.6L532.2,-863.5L526.9,-863.0L517.0,-869.5L514.7,-859.2L508.5,-859.5L501.6,-853.6L502.3,-847.0L490.4,-842.5L485.1,-846.3L472.3,-844.6L459.1,-849.7L436.2,-844.4L443.0,-832.6L446.0,-804.5L442.7,-795.0L432.6,-795.4L424.1,-809.5L412.7,-810.3L402.3,-801.0L393.9,-804.6L380.9,-788.1L370.2,-793.9L363.0,-789.9L363.8,-781.8L354.3,-771.2L326.1,-773.7L316.8,-778.7L317.5,-788.5L297.8,-780.7L293.5,-775.1L285.8,-778.6L271.9,-771.7L264.7,-773.2L263.1,-759.8L249.5,-763.7L232.2,-747.8L227.1,-748.1L221.8,-757.4L198.0,-751.2L148.6,-754.8L74.5,-733.4L71.4,-722.1L73.5,-715.7L60.2,-712.7L51.4,-702.5L43.1,-706.0L36.1,-703.8L21.9,-690.7L29.2,-666.3L26.7,-639.4L31.3,-624.5L25.4,-624.9L20.5,-618.7L19.2,-607.7L14.5,-604.0L12.5,-578.6L4.3,-571.9L5.5,-564.0L-10.9,-554.9L2.2,-542.9L-12.0,-524.4L11.6,-511.9L23.4,-519.3L36.4,-519.2L33.3,-514.1L37.7,-504.7L32.3,-499.9L38.0,-485.2L39.9,-482.9L48.1,-488.6L58.3,-489.7L68.6,-496.7L68.5,-508.0L82.6,-538.9L78.1,-551.2L99.9,-568.6L109.4,-555.8L117.7,-554.9L117.1,-550.4L140.4,-555.0L210.8,-525.5L238.4,-532.7L246.1,-526.1L238.9,-509.0L250.1,-518.6L272.5,-517.0L282.2,-534.7L298.6,-541.3L320.9,-509.6L336.3,-514.7L334.7,-521.7L329.1,-521.4L320.8,-547.3L324.2,-556.2L332.6,-555.2L344.1,-564.9L351.1,-563.7L358.5,-546.2L383.2,-558.6L388.0,-567.7L395.3,-569.2L401.6,-579.3L415.6,-588.7L427.1,-583.5L433.4,-585.7L433.1,-594.5L445.6,-602.2L454.7,-603.4L464.4,-597.2L477.9,-601.9L481.9,-623.0L497.4,-644.7L493.5,-652.6L496.8,-661.0L514.1,-682.6L510.4,-699.8L513.3,-714.6L509.7,-723.6L514.0,-742.7L536.1,-763.1L549.5,-770.1L553.9,-780.4L581.5,-794.9L601.7,-799.0L611.5,-819.0L605.1,-826.7L612.8,-839.9L620.5,-869.9L608.6,-871.4L592.5,-862.6L584.4,-865.4L573.2,-879.3Z","lab":[34.70778439,0.08485735]},{"name":"Nakuru","d":"M2768.4,-647.1L2787.8,-692.1L2816.5,-729.9L2798.9,-785.8L2770.3,-832.7L2730.6,-887.6L2675.8,-926.9L2646.0,-919.8L2641.3,-917.4L2643.9,-912.0L2668.6,-900.5L2671.7,-872.7L2589.8,-848.0L2576.6,-753.1L2561.3,-688.7L2557.4,-644.6L2522.2,-647.8L2533.9,-558.2L2501.9,-531.1L2440.5,-554.5L2419.9,-580.6L2363.3,-599.1L2351.6,-644.4L2295.7,-642.6L2292.6,-654.2L2295.1,-675.3L2288.3,-689.8L2278.9,-696.6L2255.4,-703.7L2237.9,-659.5L2311.3,-584.0L2316.0,-570.7L2302.9,-526.4L2288.0,-508.6L2287.5,-499.5L2278.8,-489.5L2267.5,-464.9L2250.3,-452.7L2245.7,-441.6L2235.7,-436.5L2235.4,-425.8L2219.7,-418.8L2190.5,-472.0L2181.0,-467.0L2153.0,-493.1L2104.5,-416.4L2061.6,-360.7L2038.9,-391.1L2027.2,-382.9L2022.2,-371.5L2013.5,-369.9L2013.3,-287.7L1983.7,-237.6L1906.4,-220.0L1904.6,-271.1L1915.9,-297.1L1874.4,-358.9L1857.1,-374.9L1849.5,-400.6L1852.2,-413.8L1850.0,-430.4L1813.1,-430.1L1792.6,-424.8L1814.7,-470.2L1802.6,-462.8L1799.9,-467.3L1766.8,-448.8L1745.3,-421.2L1731.6,-415.1L1733.6,-407.9L1729.5,-402.8L1741.3,-393.6L1743.9,-384.1L1726.9,-371.5L1724.7,-358.3L1712.6,-351.9L1704.9,-353.1L1703.2,-346.5L1708.7,-329.0L1708.5,-316.2L1715.2,-301.5L1722.6,-296.6L1727.0,-294.9L1733.6,-301.6L1749.4,-307.4L1757.1,-304.4L1771.1,-308.0L1782.2,-306.3L1796.2,-285.0L1814.2,-287.7L1820.2,-283.7L1813.1,-252.0L1827.5,-245.9L1810.1,-236.5L1806.4,-219.0L1798.3,-218.1L1796.0,-207.0L1799.6,-198.8L1796.0,-192.9L1799.5,-171.9L1787.5,-121.0L1779.6,-112.2L1757.4,-104.3L1756.9,-85.7L1738.5,-75.4L1735.8,-81.9L1724.9,-83.6L1716.1,-75.2L1709.5,-91.5L1696.2,-102.8L1693.9,-90.4L1682.5,-78.9L1676.2,-52.3L1657.2,-60.2L1662.0,-94.1L1640.3,-109.2L1592.5,-130.8L1584.9,-114.4L1554.6,-116.1L1498.4,-102.1L1468.4,-85.0L1406.9,-62.4L1686.2,398.8L1706.9,511.9L1723.8,535.7L1754.0,555.7L1774.8,582.3L1782.1,584.3L1794.1,557.1L1811.4,548.0L1814.4,528.6L1819.3,521.1L1824.5,514.6L1832.1,515.3L1839.5,503.1L1839.5,494.6L1846.5,482.5L1845.0,456.6L1851.8,447.6L1857.6,423.2L1883.0,396.8L1888.5,383.9L1891.2,373.7L1887.2,366.2L1887.9,345.1L1907.7,336.8L1924.6,313.1L1934.3,308.0L1987.5,319.5L1995.3,281.1L2021.8,217.8L2020.2,204.6L2025.1,186.5L2049.6,188.1L2056.2,204.3L2053.7,220.7L2075.8,215.5L2082.1,205.6L2088.4,205.7L2093.1,215.6L2082.8,247.0L2110.9,259.3L2173.9,296.2L2198.4,329.4L2209.5,333.9L2239.0,336.0L2248.2,349.7L2262.9,348.0L2267.4,351.7L2268.8,365.7L2275.1,369.7L2320.7,461.4L2324.1,470.2L2273.0,526.4L2217.3,477.3L2152.3,481.4L2155.1,497.2L2178.9,495.3L2239.0,571.5L2240.5,589.7L2265.3,602.6L2370.7,522.4L2397.8,547.4L2435.5,522.3L2508.2,485.1L2512.1,539.5L2574.8,596.2L2580.8,599.7L2587.1,595.2L2598.4,600.9L2599.3,617.1L2607.3,632.1L2611.6,653.0L2645.6,671.7L2655.4,681.7L2660.0,681.6L2648.0,702.0L2659.7,717.0L2655.9,749.0L2607.2,800.5L2626.3,857.2L2654.9,909.0L2656.3,913.5L2650.7,921.1L2664.9,923.7L2682.9,953.2L2776.3,923.2L2892.0,1133.9L3145.4,1255.4L3215.6,1309.5L3229.0,1263.3L3264.2,1222.7L3268.9,1225.7L3303.2,1163.6L3298.8,1122.3L3312.0,1056.0L3317.4,1050.0L3311.1,1036.0L3304.0,1036.9L3297.0,1024.8L3297.8,1004.0L3284.4,975.9L3277.1,970.3L3267.7,972.3L3255.7,961.6L3273.4,950.5L3264.2,944.6L3243.7,941.6L3244.0,932.6L3227.7,912.2L3244.2,855.2L3241.1,826.2L3255.4,805.7L3206.5,627.8L3190.2,594.0L3227.5,571.8L3190.6,501.4L3198.5,495.5L3198.8,489.9L3194.9,475.9L3183.1,468.2L3182.4,463.5L3188.4,457.6L3181.6,455.8L3176.3,449.2L3175.8,433.8L3166.2,453.0L3104.8,458.9L3085.9,435.8L3078.2,360.8L3065.0,367.8L3045.5,370.8L3006.6,375.7L3000.6,372.2L3001.5,347.3L3005.0,340.1L2999.9,329.9L3001.7,319.4L2996.2,312.0L2997.5,301.5L3004.1,293.8L2996.3,281.0L2999.7,264.6L2990.9,257.8L2992.2,238.0L2984.4,218.0L2987.3,213.0L2980.5,199.3L2974.3,195.0L2977.7,163.3L2972.9,138.1L2962.9,131.8L2963.9,112.1L2959.8,100.8L2938.9,86.7L2931.2,58.6L2889.5,75.8L2856.6,71.2L2852.2,43.6L2822.9,51.0L2795.2,81.8L2774.6,1.9L2757.5,1.0L2747.2,8.1L2724.6,2.9L2719.4,18.3L2713.4,7.2L2695.5,-76.4L2693.8,-116.2L2747.4,-140.2L2733.2,-180.1L2712.8,-210.0L2703.5,-209.9L2692.6,-222.2L2691.6,-248.0L2674.4,-331.0L2704.3,-368.4L2706.4,-380.9L2719.0,-378.8L2717.7,-366.0L2748.3,-360.7L2756.1,-415.0L2754.7,-454.1L2748.2,-453.9L2750.8,-467.6L2757.8,-474.7L2761.9,-494.3L2757.8,-496.5L2765.4,-513.3L2778.4,-581.2L2784.3,-582.5L2773.2,-604.6L2764.9,-635.7L2768.4,-647.1Z","lab":[36.1003836,-0.45844803]}],"subs":[{"name":"Bobasi","county":"Kisii","d":"M567.2,835.3L561.4,825.8L549.4,820.2L540.9,804.4L505.8,761.9L484.3,742.2L475.4,737.0L436.0,701.2L432.2,695.7L427.0,693.7L407.5,676.4L380.9,658.0L345.3,622.7L340.2,612.5L333.1,604.8L330.1,589.0L319.4,595.9L299.6,599.2L276.2,611.3L280.6,620.6L285.1,655.6L303.2,678.4L304.9,683.1L304.1,697.0L311.7,717.3L313.6,740.0L312.0,748.0L308.6,751.4L313.1,755.6L317.0,775.1L326.3,786.4L337.0,791.5L340.0,801.3L347.8,809.9L355.3,826.2L355.4,833.9L369.2,840.6L379.3,851.4L381.6,857.9L388.7,860.3L405.6,871.9L408.2,876.5L422.8,880.3L436.8,878.7L441.7,882.5L445.2,895.3L448.6,941.2L452.3,946.6L465.0,950.2L467.3,951.8L467.4,955.3L523.5,942.6L528.3,939.7L543.6,937.6L606.8,919.9L585.4,888.5L575.0,861.6L569.1,853.1L565.7,842.7L567.2,835.3Z"},{"name":"Bomachoge Borabu","county":"Kisii","d":"M325.7,822.8L321.8,821.6L310.3,840.1L300.1,849.8L296.7,861.9L301.0,868.4L300.6,877.5L295.0,893.6L291.0,896.4L278.0,892.7L248.5,895.3L238.5,892.9L236.3,886.4L233.7,915.6L241.2,938.9L248.4,943.7L254.5,961.4L258.9,965.2L266.4,964.4L271.4,969.4L274.2,975.2L275.3,989.9L281.9,1002.1L380.1,978.7L411.4,969.0L456.3,959.5L467.4,955.3L467.3,951.8L452.3,946.6L448.6,941.2L445.2,895.3L439.7,880.3L436.8,878.7L422.8,880.3L408.2,876.5L405.6,871.9L388.7,860.3L381.6,857.9L379.3,851.4L367.4,839.0L359.8,837.3L355.2,831.8L338.9,829.2L335.2,827.0L334.6,822.1L325.7,822.8Z"},{"name":"Bomachoge Chache","county":"Kisii","d":"M238.1,605.1L236.6,601.0L232.3,602.6L225.5,615.3L223.1,636.9L216.3,649.9L221.8,670.5L228.9,686.2L229.1,709.8L239.0,725.6L238.2,731.1L247.3,739.5L254.2,750.0L249.2,764.1L237.1,771.5L232.3,780.2L224.5,784.3L220.3,796.1L227.4,802.1L232.3,814.6L230.5,827.1L236.1,839.4L238.7,854.2L236.3,886.4L238.5,892.9L248.5,895.3L278.0,892.7L291.0,896.4L297.7,889.5L297.0,886.3L300.2,880.7L301.0,868.4L296.7,861.9L300.1,849.8L310.3,840.1L321.8,821.6L329.4,823.3L334.6,822.1L335.2,827.0L338.9,829.2L352.1,831.5L355.2,831.8L355.3,826.2L347.8,809.9L340.0,801.3L337.0,791.5L326.3,786.4L315.7,772.0L313.1,755.6L308.6,751.4L312.0,748.0L313.6,740.0L311.7,717.3L304.1,697.0L304.9,683.1L303.2,678.4L285.1,655.6L279.4,616.3L276.2,611.3L264.8,615.8L257.1,615.9L254.9,613.0L241.0,609.8L238.1,605.1Z"},{"name":"Bonchari","county":"Kisii","d":"M251.4,421.2L240.8,413.3L233.1,420.5L194.1,423.7L191.5,421.7L193.0,424.6L190.2,424.2L187.5,431.0L177.3,444.0L177.9,452.8L175.5,458.7L165.3,471.1L155.8,513.5L151.7,517.0L152.1,526.4L155.9,538.8L155.6,549.2L158.3,555.4L160.7,581.4L174.0,596.6L193.3,601.1L221.0,600.8L232.3,602.6L236.6,601.0L241.0,609.8L250.3,611.4L260.8,616.6L276.2,611.3L299.6,599.2L319.4,595.9L330.1,589.0L330.0,578.4L332.0,572.9L336.0,569.5L340.5,556.5L348.1,544.9L345.7,540.7L336.3,534.1L329.2,519.4L322.0,513.3L313.3,495.6L293.3,473.8L284.1,457.3L267.4,442.3L251.4,421.2Z"},{"name":"Borabu","county":"Nyamira","d":"M793.2,252.1L792.3,403.9L777.7,407.6L763.2,414.9L757.1,415.5L741.4,405.4L731.6,390.9L729.0,389.0L720.3,389.1L711.8,373.7L708.6,361.4L703.7,359.0L703.7,351.9L696.5,348.2L691.0,339.3L690.4,332.1L679.1,321.9L669.8,338.9L656.7,332.4L648.1,337.3L646.6,341.7L653.1,357.6L653.3,364.5L678.3,413.4L682.6,415.2L690.9,428.1L697.9,433.6L699.7,443.4L708.3,446.5L715.7,446.6L724.1,453.1L736.9,458.0L739.8,460.9L746.3,473.4L744.3,487.5L754.7,501.3L767.8,509.2L770.0,514.9L771.9,528.0L767.4,534.7L771.7,549.4L765.3,566.6L762.1,588.9L759.4,591.7L751.6,592.7L741.4,608.8L730.2,617.4L721.9,631.2L700.2,678.6L708.7,682.3L660.5,713.6L760.9,883.2L762.1,878.9L759.7,869.7L769.1,856.0L773.0,853.4L778.6,861.0L781.1,858.8L780.7,836.3L774.7,817.9L779.8,814.9L791.2,813.4L811.7,826.2L887.2,743.0L817.4,591.0L821.0,581.4L836.9,572.0L849.9,570.9L856.5,565.7L851.7,552.4L841.2,540.7L841.8,531.9L832.7,521.6L828.6,507.5L831.6,497.5L830.2,488.7L835.7,475.8L842.7,470.7L843.7,464.7L832.1,447.6L833.6,441.1L840.8,429.6L839.5,421.3L831.3,411.3L827.7,400.6L823.8,395.4L820.2,374.2L817.9,370.6L821.9,360.2L820.7,346.4L823.0,343.6L820.8,334.5L821.7,330.2L824.7,328.1L819.9,316.5L824.0,314.2L825.0,310.1L821.6,299.2L817.5,294.9L831.4,267.0L824.7,255.3L819.4,252.8L811.0,255.6L793.2,252.1Z"},{"name":"Kitutu Chache North","county":"Kisii","d":"M531.7,299.6L529.3,285.9L529.0,270.7L530.6,266.5L520.9,260.9L507.9,264.0L502.2,272.6L446.3,286.9L417.5,299.9L405.3,301.8L398.2,309.0L387.1,311.6L368.1,310.1L355.8,326.9L354.2,334.6L339.3,348.9L338.6,356.7L331.7,372.5L329.4,390.9L331.3,402.3L348.9,412.0L355.0,411.8L362.1,406.5L367.1,405.4L370.8,411.7L381.3,408.9L389.5,421.3L401.6,428.7L406.6,425.0L417.9,428.6L411.6,432.1L419.9,444.0L439.2,458.2L448.2,462.4L467.0,442.8L475.8,422.3L486.4,412.9L497.5,415.4L505.5,414.7L514.0,423.1L526.7,430.0L538.5,429.0L557.8,438.6L562.8,432.3L562.8,423.3L550.9,406.5L546.3,403.9L548.6,396.5L535.4,375.5L544.4,348.7L541.1,345.6L540.3,330.3L532.2,313.2L531.7,299.6Z"},{"name":"Kitutu Chache South","county":"Kisii","d":"M321.5,351.6L308.1,347.9L303.8,348.0L295.1,353.4L277.7,350.3L275.0,352.2L274.5,362.5L272.1,367.6L260.5,377.5L252.7,398.5L246.8,406.4L242.1,409.0L240.8,413.3L247.3,416.7L267.4,442.3L284.1,457.3L293.3,473.8L313.3,495.6L322.0,513.3L329.2,519.4L336.3,534.1L349.5,544.6L355.9,541.7L353.1,534.7L364.4,518.1L374.7,521.9L383.6,538.7L400.3,535.6L404.5,524.5L413.3,522.0L424.1,522.7L428.0,520.7L435.7,522.9L437.2,521.5L433.3,516.7L435.3,488.4L448.2,462.4L439.2,458.2L419.9,444.0L411.6,432.1L417.9,428.6L406.6,425.0L401.6,428.7L389.5,421.3L381.3,408.9L370.8,411.7L367.1,405.4L362.1,406.5L355.0,411.8L348.9,412.0L331.3,402.3L329.4,390.9L331.7,372.5L338.6,356.7L339.3,348.9L321.5,351.6Z"},{"name":"Kitutu Masaba","county":"Nyamira","d":"M495.5,414.7L486.4,412.9L475.8,422.3L467.0,442.8L451.1,458.7L439.9,476.6L435.3,488.4L433.6,510.4L433.3,516.7L437.2,521.5L435.7,522.9L428.0,520.7L424.1,522.7L413.3,522.0L404.5,524.5L400.3,535.6L383.6,538.7L392.9,544.9L396.3,539.6L400.3,541.5L406.9,551.5L406.6,557.4L410.6,560.6L419.2,561.3L431.8,557.6L449.4,566.6L454.2,572.2L455.0,582.1L457.1,584.6L474.5,590.7L482.9,601.4L502.7,616.4L529.4,633.8L555.6,646.3L559.2,650.8L577.0,655.9L584.7,662.2L592.0,676.0L597.1,674.1L609.4,674.7L616.8,677.3L625.8,684.6L634.2,684.6L642.4,692.6L649.0,695.2L654.8,707.3L660.5,713.6L708.7,682.3L700.2,678.6L721.9,631.2L730.2,617.4L741.4,608.8L751.6,592.7L759.4,591.7L762.1,588.9L765.3,566.6L771.7,549.4L768.4,540.0L759.8,542.4L726.7,537.3L693.1,540.2L685.2,533.6L662.4,528.9L654.8,523.5L647.7,526.6L634.4,520.8L591.5,488.8L581.5,473.0L583.1,455.3L577.8,446.2L564.1,436.8L562.8,432.3L557.8,438.6L538.5,429.0L526.7,430.0L514.0,423.1L505.5,414.7L495.5,414.7Z"},{"name":"North Mugirango","county":"Nyamira","d":"M772.2,112.8L738.9,141.4L687.0,162.5L644.0,198.7L629.3,207.7L641.0,216.6L645.9,223.0L642.9,233.8L634.0,243.3L630.6,257.0L631.1,264.7L627.4,270.7L628.6,281.1L626.3,294.4L629.7,298.7L632.6,318.6L644.5,322.4L643.9,329.7L646.6,341.7L648.1,337.3L656.7,332.4L669.8,338.9L679.1,321.9L690.4,332.1L691.0,339.3L696.5,348.2L703.7,351.9L703.7,359.0L708.6,361.4L711.8,373.7L720.3,389.1L729.0,389.0L735.8,395.7L741.4,405.4L757.1,415.5L763.2,414.9L777.7,407.6L792.3,403.9L792.7,261.4L794.6,232.9L795.0,230.4L803.6,229.8L808.9,200.4L808.1,187.1L814.1,181.3L811.7,176.1L812.5,167.5L802.2,155.1L802.1,143.2L795.3,130.8L782.9,117.7L773.8,116.6L772.2,112.8Z"},{"name":"Nyaribari Chache","county":"Kisii","d":"M383.6,538.7L374.7,521.9L364.4,518.1L353.1,534.7L355.9,541.7L349.5,544.6L345.7,540.7L348.1,544.9L347.0,548.5L341.8,554.1L336.0,569.5L332.0,572.9L330.0,578.4L330.5,594.2L333.1,604.8L340.2,612.5L344.4,621.7L380.9,658.0L407.5,676.4L427.0,693.7L432.2,695.7L436.0,701.2L475.4,737.0L484.3,742.2L505.8,761.9L511.7,760.7L516.1,749.8L527.4,752.7L532.4,748.5L542.3,732.4L544.3,725.1L547.3,724.2L549.8,714.7L552.8,711.0L563.6,707.6L568.4,697.6L577.6,698.9L587.8,690.7L603.3,685.1L606.3,674.4L597.1,674.1L592.0,676.0L584.7,662.2L577.0,655.9L559.2,650.8L555.6,646.3L529.4,633.8L502.7,616.4L482.9,601.4L474.5,590.7L457.1,584.6L455.0,582.1L454.2,572.2L450.9,567.6L431.8,557.6L419.2,561.3L410.6,560.6L406.6,557.4L406.9,551.5L400.3,541.5L396.3,539.6L392.9,544.9L383.6,538.7Z"},{"name":"Nyaribari Masaba","county":"Kisii","d":"M623.0,683.3L616.8,677.3L609.4,674.7L606.0,675.8L603.3,685.1L587.8,690.7L577.6,698.9L568.4,697.6L563.6,707.6L552.8,711.0L549.8,714.7L547.3,724.2L544.3,725.1L542.3,732.4L532.4,748.5L527.4,752.7L516.1,749.8L511.7,760.7L505.8,761.9L540.9,804.4L549.4,820.2L561.4,825.8L566.4,831.6L565.7,842.7L569.1,853.1L575.0,861.6L585.4,888.5L593.7,903.0L604.5,914.7L606.8,919.9L760.9,883.2L649.0,695.2L642.4,692.6L634.2,684.6L623.0,683.3Z"},{"name":"South Mugirango","county":"Kisii","d":"M188.0,600.6L174.0,596.6L165.2,587.0L141.7,626.9L141.6,636.7L144.5,643.2L141.3,653.9L141.1,664.1L137.6,668.9L135.0,716.6L132.4,726.0L132.2,777.7L135.6,781.2L136.3,786.0L129.3,806.5L119.8,805.0L112.8,807.5L112.8,831.0L122.6,853.4L123.1,862.2L119.2,871.7L119.2,883.8L123.2,890.4L123.1,897.2L133.4,938.1L132.2,970.0L141.9,993.2L148.5,1004.3L153.5,1004.8L162.7,1009.7L174.8,1004.6L198.0,1016.2L205.5,1016.9L209.6,1014.9L222.8,1017.0L253.2,1010.0L280.8,1000.3L274.8,988.1L273.1,972.2L266.4,964.4L258.9,965.2L254.5,961.4L248.4,943.7L241.2,938.9L233.7,915.6L238.7,854.2L236.1,839.4L230.5,827.1L232.3,814.6L227.4,802.1L220.3,796.1L224.5,784.3L232.3,780.2L237.1,771.5L249.2,764.1L254.2,750.0L247.3,739.5L238.2,731.1L239.0,725.6L229.1,709.8L228.9,686.2L221.8,670.5L216.3,649.9L223.1,636.9L225.5,615.3L232.3,602.6L188.0,600.6Z"},{"name":"West Mugirango","county":"Nyamira","d":"M630.5,260.1L634.0,243.3L642.9,233.8L645.9,223.0L641.0,216.6L629.3,207.7L588.3,226.4L548.8,235.4L513.0,262.2L520.9,260.9L530.6,266.5L529.0,270.7L529.3,285.9L532.2,313.2L540.3,330.3L541.1,345.6L544.4,348.7L535.4,375.5L548.6,396.5L546.3,403.9L550.9,406.5L562.8,423.3L564.1,436.8L579.3,448.0L583.1,455.3L581.5,473.0L591.5,488.8L629.0,517.8L647.7,526.6L654.8,523.5L662.4,528.9L683.7,533.0L693.1,540.2L726.7,537.3L759.8,542.4L768.4,540.0L767.4,534.7L771.9,528.0L770.0,514.9L767.8,509.2L754.7,501.3L744.3,487.5L746.3,473.4L739.8,460.9L736.9,458.0L724.1,453.1L715.7,446.6L708.3,446.5L699.7,443.4L697.9,433.6L690.9,428.1L682.6,415.2L678.3,413.4L675.5,405.1L670.4,400.2L666.3,388.4L653.3,364.5L653.1,357.6L647.7,346.2L643.9,329.7L644.5,322.4L632.6,318.6L629.7,298.7L626.3,294.4L628.6,281.1L627.4,270.7L631.1,264.7L630.5,260.1Z"}],"inset":{"W":200,"H":241.5,"kenya":"M142.4,222.9L141.6,221.0L142.9,221.8L143.0,220.8L144.0,223.3L145.4,221.0L143.7,220.7L143.7,219.6L145.6,220.6L148.0,214.6L147.2,214.2L147.8,213.2L146.3,213.2L145.6,211.9L148.0,213.0L150.4,207.4L149.7,206.0L151.1,205.2L150.6,207.0L154.3,204.3L155.0,199.5L157.1,197.2L155.2,196.3L155.7,190.7L160.7,187.0L163.8,185.9L166.1,186.8L170.0,184.1L171.3,182.2L170.5,181.6L170.0,182.6L169.7,180.9L168.4,180.7L169.3,179.7L168.7,178.5L170.3,179.5L172.7,177.8L173.8,178.6L173.5,175.4L172.1,174.9L173.2,173.6L171.5,173.6L172.5,173.2L169.8,171.8L173.8,173.5L176.3,169.9L174.9,171.9L175.9,174.3L180.4,170.6L181.9,172.7L188.0,164.9L189.3,164.8L189.3,163.3L175.4,144.6L175.5,55.5L183.6,47.5L197.7,27.4L196.0,28.1L193.1,26.9L180.4,28.4L169.7,20.0L147.9,30.1L145.7,34.9L140.3,41.5L138.9,39.8L131.5,39.5L129.0,38.0L124.5,38.7L119.9,37.2L119.2,35.9L116.6,36.4L115.6,35.2L113.4,36.5L105.6,36.4L78.8,17.4L74.2,15.9L54.9,15.8L52.3,13.5L51.1,5.2L49.6,4.0L49.6,-5.9L44.0,-7.7L35.8,-7.6L4.7,21.4L7.1,25.1L6.4,26.6L8.2,27.8L7.0,30.2L10.1,29.7L10.4,31.0L8.6,31.5L9.1,32.5L10.9,32.1L12.3,34.5L13.9,33.3L16.2,34.9L15.9,38.5L14.4,39.2L16.0,46.7L18.9,48.8L19.5,53.1L23.6,55.6L23.8,58.6L28.1,64.1L27.2,65.8L29.9,77.5L29.0,83.7L23.8,90.4L25.1,93.4L17.6,97.5L15.8,103.3L12.6,105.7L11.6,108.7L8.3,110.1L7.0,113.3L7.5,115.5L2.7,121.8L4.5,127.5L2.9,138.2L3.3,148.8L9.2,150.5L94.4,199.0L95.4,205.2L92.3,208.2L93.3,208.9L92.8,210.3L96.2,210.8L97.2,214.0L131.9,238.4L133.4,236.6L132.8,235.8L134.7,235.8L134.5,237.4L136.7,237.6L136.0,235.1L138.1,234.9L139.2,231.7L140.0,232.5L143.3,224.2L142.4,223.1L141.0,224.7L140.6,222.3L142.4,222.9Z M178.0,174.4L174.9,176.0L178.2,176.5L178.3,175.2L179.6,175.1L178.0,174.4Z M172.9,179.2L171.1,181.3L173.5,180.4L172.9,179.2Z M175.2,179.3L173.2,178.6L174.7,180.0L173.5,180.9L175.2,179.3Z M142.4,222.9L143.5,223.6L142.4,222.9Z M137.9,235.6L137.5,236.3L137.9,235.6Z M135.6,237.9L136.7,238.2L135.6,237.9Z M181.9,173.8L182.8,172.5L181.9,173.8Z M178.8,175.6L178.8,175.6Z M134.2,236.3L134.2,236.3Z M133.7,238.2L133.7,238.2Z M136.6,235.9L136.6,235.9Z M175.2,176.9L175.2,176.9Z M180.6,173.3L180.6,173.3Z M168.8,180.5L168.8,180.5Z M132.1,238.1L132.1,238.1Z M170.6,179.7L170.6,179.7Z M137.2,236.0L137.2,236.0Z M169.3,179.5L169.3,179.5Z M176.1,176.6L176.1,176.6Z M178.3,174.4L178.3,174.4Z M136.3,235.5L136.3,235.5Z M133.8,236.5L133.8,236.5Z M136.5,235.6L136.5,235.6Z M132.3,238.0L132.3,238.0Z M171.1,179.0L171.1,179.0Z M132.3,238.3L132.3,238.3Z M178.1,174.5L178.1,174.5Z M136.3,235.4L136.3,235.4Z M173.9,173.5L173.9,173.5Z M177.5,176.5L177.5,176.5Z M178.8,175.5L178.8,175.5Z M170.5,179.7L170.5,179.7Z M132.5,237.8L132.5,237.8Z M132.7,237.1L132.7,237.1Z M132.1,238.1L132.1,238.1Z M139.1,233.1L139.1,233.1Z","gusii":"M26.1,137.2L25.9,136.6L23.6,137.4L23.2,138.0L22.3,138.0L21.6,139.0L20.7,139.4L20.4,140.5L20.6,141.6L20.2,142.2L20.1,144.6L19.8,144.9L20.3,147.9L21.4,148.1L29.6,146.0L27.9,143.2L23.9,140.8L24.7,140.6L25.4,138.9L26.6,139.3L26.1,137.2Z M29.8,134.4L25.8,136.6L26.6,139.2L25.4,138.9L24.7,140.6L23.9,140.8L27.9,143.2L29.6,146.0L29.8,145.1L30.4,145.2L31.5,143.9L30.4,141.6L31.0,141.2L30.6,140.4L30.6,136.7L30.1,136.5L30.4,135.2L29.8,134.4Z","nbo":[73.58536585365859,155.75609756097555],"box":[16.108924365855607,130.72319163414429,19.044376585367353,21.011050731706796]},"nlabels":[{"name":"Bomet","x":895.6,"y":713.2},{"name":"Homa Bay","x":353.0,"y":275.7},{"name":"Kericho","x":866.8,"y":257.5},{"name":"Kisumu","x":698.3,"y":87.4},{"name":"Migori","x":88.9,"y":762.8},{"name":"Narok","x":493.0,"y":1009.0}]};
+const C = {Kisii:"#d4521f", Nyamira:"#14796f", Boundary:"#6a3d9a"};
+const FILL = {Kisii:"#d9a066", Nyamira:"#5fa894"};
+const TOWNS = [
+  {name:"Suneka",gain:117.5,pct:460,group:"Kisii",lat:-0.6978,lon:34.7069,sub:"Bonchari",hq:"Kisii Town",d:6.9,b00:25.5,b20:143.0,side:"left",
+   note:"Fastest relative growth of the six (460%). Suneka airstrip lies about 3.4 km from the centre, just outside the 3 km buffer."},
+  {name:"Ogembo",gain:148.1,pct:253,group:"Kisii",lat:-0.7963,lon:34.7258,sub:"Bomachoge Chache",hq:"Kisii Town",d:13.5,b00:58.5,b20:206.6,side:"right",
+   note:"Second-largest absolute gain; on the trunk road south of Kisii Town."},
+  {name:"Kenyenya",gain:149.2,pct:362,group:"Kisii",lat:-0.8694,lon:34.7161,sub:"Bomachoge Chache",hq:"Kisii Town",d:21.6,b00:41.2,b20:190.4,side:"right",
+   note:"Largest absolute gain in the screening (149.2 ha); the most remote of the Kisii towns."},
+  {name:"Ekerenyo",gain:103.7,pct:235,group:"Nyamira",lat:-0.5296,lon:34.9898,sub:"North Mugirango",hq:"Nyamira Town",d:7.1,b00:44.2,b20:147.9,side:"right",
+   note:"Fastest-growing Nyamira town. Ikonge, about 4 km away, was excluded to avoid overlapping buffers."},
+  {name:"Kebirigo",gain:95.2,pct:135,group:"Nyamira",lat:-0.6029,lon:34.9612,sub:"West Mugirango",hq:"Nyamira Town",d:5.2,b00:70.6,b20:165.7,side:"left",
+   note:"Closest of the six to a headquarters (5.2 km), the same issue that excluded Nyakoe. Keep it only with the 2 km sensitivity check."},
+  {name:"Keroka",gain:100.8,pct:73,group:"Boundary",lat:-0.7745,lon:34.9430,sub:"Nyaribari Masaba",hq:"Kisii Town",d:22.2,b00:138.5,b20:239.3,side:"right",
+   note:"Shared by Kisii and Nyamira; boundary disputed (Abuga, 2024). Largest built-up area in 2000 but slowest relative growth (73%). Its point falls on the Kisii side. Population 6,949 (2009) and 10,881 (2019)."},
+];
+const HQS = [
+  {name:"Kisii Town",lat:-0.6817,lon:34.7667,side:"right",county:"Kisii",pop:"60,222 (2009) → 112,417 (2019)"},
+  {name:"Nyamira Town",lat:-0.5633,lon:34.9358,side:"left",county:"Nyamira"},
+];
+const AIR = {name:"Suneka airstrip",lat:-0.6725,lon:34.6889};
+const COUNTY = {
+  Kisii:{area:"1,317.9 km²",pop:"1,266,860",hq:"Kisii Town",lab:[34.83,-0.84]},
+  Nyamira:{area:"912.5 km²",pop:"605,576",hq:"Nyamira Town",lab:[35.06,-0.69]},
+};
+const NS="http://www.w3.org/2000/svg";
+const P = (lon,lat)=>[(lon-GEO.X0)*GEO.cx*GEO.K,(GEO.Y1-lat)*GEO.K];
+const kmx = km => km/111.32*GEO.K, kmy = km => km/110.57*GEO.K;
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y},attrs),parent);t.textContent=s;return t}
+const fmt = (v,d=1)=>Number(v).toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- MAP ---------- */
+const svg=document.getElementById("map"), tip=document.getElementById("tip");
+svg.setAttribute("viewBox",`0 0 ${GEO.W} ${GEO.H}`);
+const defs=el("defs",{},svg);
+const halo={"paint-order":"stroke",stroke:"#fff","stroke-width":4,"stroke-linejoin":"round"};
+const L={};
+["grat","neigh","tint","veil","subs","outline","rings","buf2","buf3","marks","labels","inset","scale"].forEach(k=>L[k]=el("g",{id:"L-"+k},svg));
+// graticule
+for(let lon=34.5;lon<=35.2;lon+=0.1){const [x]=P(lon,0);if(x>0&&x<GEO.W){el("line",{x1:x,x2:x,y1:0,y2:GEO.H,stroke:"#fff","stroke-width":1.2},L.grat);txt(L.grat,x+3,GEO.H-6,lon.toFixed(1)+"°E",{"font-size":13,fill:"#888"})}}
+for(let lat=-1.1;lat<=-0.3;lat+=0.1){const [,y]=P(34.6,lat);if(y>0&&y<GEO.H){el("line",{x1:0,x2:GEO.W,y1:y,y2:y,stroke:"#fff","stroke-width":1.2},L.grat);txt(L.grat,6,y-4,Math.abs(lat).toFixed(1)+"°S",{"font-size":13,fill:"#888"})}}
+GEO.neigh.forEach(n=>el("path",{d:n.d,fill:"#ebe8de",stroke:"#9a9a9a","stroke-width":1.3,"stroke-dasharray":"6 4"},L.neigh));
+GEO.nlabels.forEach(n=>txt(L.labels,n.x,n.y,n.name.toUpperCase(),Object.assign({"font-size":15,"font-style":"italic",fill:"#888","text-anchor":"middle","letter-spacing":"1"},halo)));
+for(const nm of ["Kisii","Nyamira"]){
+  const p=el("path",{d:GEO.counties[nm],fill:FILL[nm],"fill-opacity":.5,stroke:"none",class:"county","data-c":nm},L.tint);
+  p.addEventListener("click",()=>showCounty(nm));
+}
+GEO.subs.forEach(s=>{const p=el("path",{d:s.d,fill:"transparent",stroke:"#555","stroke-width":1,"stroke-dasharray":"2 3",class:"sub"},L.subs);
+  p.addEventListener("mousemove",e=>showTip(e,`${s.name} sub-county, ${s.county}`));p.addEventListener("mouseleave",hideTip);
+  p.addEventListener("click",()=>showCounty(s.county));});
+L.subs.style.display="none";
+// gusii outline
+for(const nm of ["Kisii","Nyamira"]) el("path",{d:GEO.counties[nm],fill:"none",stroke:"#1a1a1a","stroke-width":2.6,"stroke-linejoin":"round","pointer-events":"none"},L.outline);
+for(const nm of ["Kisii","Nyamira"]){const [x,y]=P(...COUNTY[nm].lab);
+  const t=txt(L.labels,x,y,nm.toUpperCase(),Object.assign({"font-size":22,"font-weight":700,fill:nm=="Kisii"?"#b5653a":"#3d8a7a","text-anchor":"middle"},halo));
+  el("tspan",{x,dy:24},t).textContent="COUNTY";}
+// towns
+const bufEls={};
+TOWNS.forEach(t=>{
+  const [x,y]=P(t.lon,t.lat), col=C[t.group];
+  for(let r=1;r<=2;r++) el("ellipse",{cx:x,cy:y,rx:kmx(r),ry:kmy(r),fill:"none",stroke:col,"stroke-width":1,"stroke-dasharray":"3 3",opacity:.8},L.rings);
+  if(["Suneka","Kebirigo","Ekerenyo"].includes(t.name)) el("ellipse",{cx:x,cy:y,rx:kmx(2),ry:kmy(2),fill:col,"fill-opacity":.12,stroke:col,"stroke-width":2,"stroke-dasharray":"8 4"},L.buf2);
+  el("ellipse",{cx:x,cy:y,rx:kmx(3),ry:kmy(3),fill:"none",stroke:"#fff","stroke-width":6},L.buf3);
+  bufEls[t.name]=el("ellipse",{cx:x,cy:y,rx:kmx(3),ry:kmy(3),fill:col,"fill-opacity":.07,stroke:col,"stroke-width":2.6},L.buf3);
+  const g=el("g",{class:"town"},L.marks);
+  if(t.group=="Boundary") el("rect",{x:x-9,y:y-9,width:18,height:18,transform:`rotate(45 ${x} ${y})`,fill:col,stroke:"#fff","stroke-width":3},g);
+  else el("circle",{cx:x,cy:y,r:10,fill:col,stroke:"#fff","stroke-width":3},g);
+  const off=kmx(3)+10, left=t.side=="left";
+  const w=t.name.length*10.2+16, lx=left?x-off-w:x+off;
+  el("rect",{x:lx,y:y-14,width:w,height:28,rx:6,fill:col,stroke:"#fff","stroke-width":2},g);
+  txt(g,lx+w/2,y+6,t.name,{"font-size":17,"font-weight":700,fill:"#fff","text-anchor":"middle"});
+  g.addEventListener("click",()=>showTown(t.name));
+  g.addEventListener("mousemove",e=>showTip(e,`${t.name}: ${fmt(t.b00)} → ${fmt(t.b20)} ha built-up (GHSL)`));g.addEventListener("mouseleave",hideTip);
+});
+L.rings.style.display="none"; L.buf2.style.display="none";
+HQS.forEach(h=>{const [x,y]=P(h.lon,h.lat);const g=el("g",{class:"hq"},L.marks);
+  el("rect",{x:x-10,y:y-10,width:20,height:20,fill:"#111",stroke:"#fff","stroke-width":3},g);
+  el("rect",{x:x-3,y:y-3,width:6,height:6,fill:"#fff"},g);
+  const r=h.side=="right", tx=r?x+16:x-16, an=r?"start":"end";
+  txt(g,tx,y-3,h.name,Object.assign({"font-size":17,"font-weight":700,fill:"#111","text-anchor":an},halo));
+  txt(g,tx,y+15,"county headquarters",Object.assign({"font-size":13,"font-style":"italic",fill:"#333","text-anchor":an},halo));
+  g.addEventListener("click",()=>showHQ(h.name));});
+{const [x,y]=P(AIR.lon,AIR.lat);const g=el("g",{class:"air"},L.marks);
+  el("circle",{cx:x,cy:y,r:12,fill:"#fff",stroke:"#333","stroke-width":1.5},g);
+  txt(g,x,y+6,"✈",{"font-size":17,fill:"#1f4e79","text-anchor":"middle"});
+  txt(g,x-16,y-12,"Suneka airstrip",Object.assign({"font-size":13,"font-style":"italic",fill:"#1f4e79","text-anchor":"end"},halo));
+  g.addEventListener("click",showAir);}
+// inset
+{const I=GEO.inset, s=1.05, g=el("g",{transform:`translate(12,12) scale(${s})`},L.inset);
+  el("rect",{x:0,y:0,width:I.W,height:I.H,fill:"#dfeef7",stroke:"#333","stroke-width":1.2},g);
+  el("path",{d:I.kenya,fill:"#fff",stroke:"#444","stroke-width":1},g);
+  el("path",{d:I.gusii,fill:"#d4521f"},g);
+  el("rect",{x:I.box[0],y:I.box[1],width:I.box[2],height:I.box[3],fill:"none",stroke:"#c0392b","stroke-width":1.5},g);
+  el("circle",{cx:I.nbo[0],cy:I.nbo[1],r:3,fill:"#111"},g);
+  txt(g,I.nbo[0]+6,I.nbo[1]+4,"Nairobi",{"font-size":10});
+  txt(g,I.W*0.58,I.H*0.42,"KENYA",{"font-size":14,"font-weight":700,"text-anchor":"middle"});}
+// scale + north
+{const len=kmx(10), x=GEO.W-len-40, y=GEO.H-40;
+  el("rect",{x:x-12,y:y-30,width:len+24,height:44,fill:"#fff",opacity:.9,rx:4},L.scale);
+  el("rect",{x,y,width:len/2,height:7,fill:"#111"},L.scale);el("rect",{x:x+len/2,y,width:len/2,height:7,fill:"#fff",stroke:"#111"},L.scale);
+  txt(L.scale,x,y-6,"0",{"font-size":12,"text-anchor":"middle"});txt(L.scale,x+len/2,y-6,"5",{"font-size":12,"text-anchor":"middle"});txt(L.scale,x+len,y-6,"10 km",{"font-size":12,"text-anchor":"middle"});
+  const nx=GEO.W-50, ny=40; el("path",{d:`M${nx},${ny} l-12,34 l12,-9 l12,9 z`,fill:"#111"},L.scale);txt(L.scale,nx,ny+54,"N",{"font-size":18,"font-weight":700,"text-anchor":"middle"});}
+// toggles
+document.querySelectorAll("[data-layer]").forEach(cb=>cb.addEventListener("change",()=>{
+  const k=cb.dataset.layer; if(k=="tint"){L.tint.querySelectorAll("path").forEach(p=>p.setAttribute("fill-opacity",cb.checked?.5:0))} else L[k].style.display=cb.checked?"":"none";}));
+document.getElementById("figBtn").addEventListener("click",e=>{const on=e.target.classList.toggle("on");
+  document.getElementById("figimg").style.display=on?"block":"none"; svg.style.display=on?"none":"block"; e.target.textContent=on?"Interactive map":"Print figure";});
+function showTip(e,s){const r=svg.parentElement.getBoundingClientRect();tip.style.left=(e.clientX-r.left)+"px";tip.style.top=(e.clientY-r.top)+"px";tip.textContent=s;tip.style.display="block"}
+function hideTip(){tip.style.display="none"}
+const info=document.getElementById("info");
+function highlight(name){Object.entries(bufEls).forEach(([n,e])=>e.setAttribute("fill-opacity",n==name?.25:.07))}
+function showTown(n){const t=TOWNS.find(x=>x.name==n);highlight(n);
+  const grp=t.group=="Boundary"?"Kisii–Nyamira boundary":t.group+" County";
+  info.innerHTML=`<h3>${t.name} <span class="pill" style="background:${C[t.group]}">${grp}</span></h3>
+  <dl class="kv"><dt>Sub-county (point)</dt><dd>${t.sub}</dd><dt>Nearest headquarters</dt><dd>${t.hq}, ${t.d} km</dd>
+  <dt>Built-up 2000</dt><dd>${fmt(t.b00)} ha</dd><dt>Built-up 2020</dt><dd>${fmt(t.b20)} ha</dd>
+  <dt>Gain</dt><dd>${fmt(t.gain)} ha (${t.pct}%)</dd>
+  <dt>Annual rate</dt><dd>${fmt((Math.pow(t.b20/t.b00,1/20)-1)*100)}% a year</dd>
+  <dt>Point</dt><dd>${Math.abs(t.lat).toFixed(4)}°S, ${t.lon.toFixed(4)}°E</dd></dl>
+  <div class="note">${t.note}</div>${t.d<9?`<div class="flag">Within ${t.d} km of ${t.hq}: also reported for a 2 km buffer.</div>`:""}
+  <p class="sub" style="margin-top:10px">Built-up figures are the GHSL screening values (Table 1), not this study's results.</p>`;
+  selectRow(n);}
+function showHQ(n){const h=HQS.find(x=>x.name==n);highlight(null);
+  info.innerHTML=`<h3>${h.name} <span class="pill" style="background:#111">County headquarters</span></h3>
+  <p style="font-size:14px">Headquarters of ${h.county} County and one of the region's two main administrative and commercial centres. Not a study town: it is mapped as the reference centre the satellite towns depend on.</p>
+  ${h.pop?`<dl class="kv"><dt>Population</dt><dd>${h.pop}</dd><dt>Source</dt><dd>KNBS (2020), Vol. II</dd></dl>`:""}
+  <div class="note">Region-wide LULC maps will let growth in the six satellite towns be compared with both headquarters.</div>`;}
+function showAir(){highlight(null);
+  info.innerHTML=`<h3>Suneka airstrip <span class="pill" style="background:#1f4e79">Kisii Airport</span></h3>
+  <dl class="kv"><dt>Location</dt><dd>00°40′21″S, 34°41′20″E</dd><dt>Runway</dt><dd>980 m, asphalt</dd><dt>From Kisii Town</dt><dd>about 8 km south-west</dd><dt>From Suneka centre</dt><dd>about 3.4 km</dd></dl>
+  <p style="font-size:14px">The region's only airstrip, and the subject of repeated plans for decommissioning, upgrading and relocation.</p>
+  <div class="flag">If the final Suneka point puts the runway inside the 3 km buffer, mask it out of the built-up statistics.</div>`;}
+function showCounty(n){const c=COUNTY[n];highlight(null);
+  const subs=GEO.subs.filter(s=>s.county==n).map(s=>s.name).sort();
+  info.innerHTML=`<h3>${n} County <span class="pill" style="background:${C[n]}">county</span></h3>
+  <dl class="kv"><dt>Area</dt><dd>${c.area}</dd><dt>Population, 2019</dt><dd>${c.pop}</dd><dt>Headquarters</dt><dd>${c.hq}</dd>
+  <dt>Study towns</dt><dd>${TOWNS.filter(t=>t.group==n).map(t=>t.name).join(", ")}${n=="Kisii"?"; Keroka (boundary)":""}</dd>
+  <dt>Rainfall</dt><dd>${n=="Kisii"?"about 1,500 mm a year":"1,200–2,100 mm a year"}, bimodal</dd></dl>
+  <p class="sub" style="margin:6px 0 2px">Sub-counties (${subs.length})</p><p style="font-size:13.5px;margin:0">${subs.join(" · ")}</p>`;}
+info.innerHTML=`<h3>Click the map</h3><p style="font-size:14px;margin:0 0 10px">Select a satellite town, a county headquarters, the airstrip or a county to see its details here.</p>
+<p class="sub" style="margin:0">Satellite town is an analytical term here, not an official designation: a secondary urban centre that serves its own agricultural hinterland while depending on a county headquarters for higher-order services.</p>`;
+
+/* ---------- TOWN SELECTION ---------- */
+let metric="gain";
+const notes={gain:"Sorted by absolute gain, the screening criterion",pct:"Sorted by relative gain",both:"Pale bar 2000, solid bar 2020"};
+function drawBars(){
+  const val=t=>metric=="gain"?t.gain:metric=="pct"?t.pct:t.b20;
+  const rows=[...TOWNS].sort((a,b)=>val(b)-val(a)); const mx=Math.max(...rows.map(val));
+  document.getElementById("metricNote").textContent=notes[metric];
+  document.getElementById("bars").innerHTML=rows.map(t=>{const col=C[t.group];
+    const base=metric=="both"?`<div class="fill base" style="width:${t.b00/mx*100}%;background:${col}"></div>`:"";
+    const w=metric=="both"?t.b20/mx*100:val(t)/mx*100;
+    const lab=metric=="pct"?Math.round(val(t))+"%":fmt(val(t))+" ha";
+    return `<div class="bar" data-t="${t.name}"><span>${t.name}</span><div class="track">${metric=="both"?`<div class="fill" style="width:${w}%;background:${col}"></div>${base}`:`<div class="fill" style="width:${w}%;background:${col}"></div>`}</div><span class="v">${lab}</span></div>`}).join("");
+  document.querySelectorAll(".bar").forEach(b=>b.addEventListener("click",()=>{showTown(b.dataset.t);document.getElementById("study-area").scrollIntoView()}));
+}
+document.querySelectorAll("#metric button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#metric button").forEach(x=>x.classList.remove("on"));b.classList.add("on");metric=b.dataset.m;drawBars()}));
+drawBars();
+document.querySelector("#t1 tbody").innerHTML=TOWNS.map(t=>`<tr data-t="${t.name}"><td><b style="color:${C[t.group]}">${t.name}</b></td><td>${t.group=="Boundary"?"Kisii and Nyamira":t.group}</td><td class="num">${fmt(t.b00)}</td><td class="num">${fmt(t.b20)}</td><td class="num">${fmt(t.gain)}</td><td class="num">${t.pct}</td></tr>`).join("");
+function selectRow(n){document.querySelectorAll("#t1 tr").forEach(r=>r.classList.toggle("sel",r.dataset.t==n))}
+
+/* ---------- EPOCHS ---------- */
+const EP=[
+  {y:2000,s:"Landsat 7 ETM+",c:"s-l7",w:"1999–2001",n:"Before the 2003 scan-line corrector failure, so ETM+ is gap-free."},
+  {y:2005,s:"Landsat 5 TM",c:"s-l5",w:"2004–2006",n:"Avoids Landsat 7 scan-line gaps; gap-filled ETM+ composites will be used if TM coverage is insufficient."},
+  {y:2010,s:"Landsat 5 TM",c:"s-l5",w:"2009–2011",n:"Landsat 8 was not launched until 2013."},
+  {y:2015,s:"Landsat 8 OLI",c:"s-l8",w:"2014–2016",n:"First epoch after devolution began in 2013."},
+  {y:2020,s:"Landsat 8 OLI",c:"s-l8",w:"2019–2021",n:"Matches the 2019 census for population comparisons."},
+  {y:2025,s:"Landsat 8 + 9 OLI",c:"s-l89",w:"2024–2026",n:"Landsat 8 and Landsat 9 OLI-2 combined to increase cloud-free observations."},
+];
+const tl=document.getElementById("timeline");
+tl.innerHTML=EP.map((e,i)=>`<div class="ep" data-i="${i}"><b>${e.y}</b><span class="${e.c}">${e.s}</span></div>`).join("");
+function showEp(i){const e=EP[i];tl.querySelectorAll(".ep").forEach((d,j)=>d.classList.toggle("on",j==i));
+  document.getElementById("epInfo").innerHTML=`<b>${e.y} epoch</b> · ${e.s} · composite window ${e.w}<br><span style="font-size:14px">${e.n} ${e.s.includes("OLI")&&e.y<2025?"":""}All epochs: Collection 2 Level-2 surface reflectance, QA_PIXEL and QA_RADSAT masking, Collection 2 scale factors; TM and ETM+ harmonized to OLI (Roy et al., 2016).</span>`;}
+tl.querySelectorAll(".ep").forEach(d=>d.addEventListener("click",()=>showEp(+d.dataset.i)));showEp(0);
+
+/* ---------- WORKFLOW ---------- */
+const STEPS=[
+ {id:"landsat",x:250,y:20,w:400,h:58,col:"#1f6fae",t:"Landsat Collection 2 Level-2",s:"2000–2025 · 6 epochs · 30 m",
+  d:`<ul><li>Surface reflectance products, already orthorectified and atmospherically corrected (Crawford et al., 2023).</li><li>Sensors: ETM+ (2000), TM (2005, 2010), OLI (2015, 2020), OLI + OLI-2 (2025). See Data for each epoch.</li><li>Accessed and processed in Google Earth Engine (Gorelick et al., 2017).</li></ul>`},
+ {id:"pre",x:250,y:115,w:400,h:58,col:"#1f6fae",t:"Pre-processing",s:"cloud masking · harmonization · median composites",
+  d:`<ul><li>Mask clouds, cloud shadows and saturated pixels with QA_PIXEL and QA_RADSAT.</li><li>Apply Collection 2 scale factors.</li><li>Harmonize TM and ETM+ reflectance to OLI with published cross-sensor coefficients (Roy et al., 2016).</li><li>Build a median composite from a three-year window centred on each target year; clip to the study area.</li><li>Follows the Random Forest workflow used for Kiambu County (Maingi, 2024).</li></ul>`},
+ {id:"feat",x:250,y:210,w:400,h:58,col:"#1f6fae",t:"Feature extraction",s:"6 bands · 4 indices · texture · terrain",
+  d:`<ul><li>Bands: blue, green, red, near-infrared, SWIR1, SWIR2.</li><li>Indices: NDVI, NDBI (Zha et al., 2003), MNDWI (Xu, 2006) and a bare soil index.</li><li>GLCM texture of the near-infrared band (Haralick et al., 1973).</li><li>Elevation and slope from SRTM (Farr et al., 2007).</li><li>Texture and terrain help separate built-up land from bare soil and cropland.</li></ul>`},
+ {id:"rf",x:250,y:315,w:190,h:66,col:"#2e7d32",t:"Random Forest",s:"500 trees · √p variables",
+  d:`<ul><li>Random Forest (Breiman, 2001) trained separately for each epoch.</li><li>500 trees; variables tried at each split = square root of the number of features.</li><li>Tuned with spatial block cross-validation, which keeps neighbouring pixels out of both training and test folds (Roberts et al., 2017).</li><li>Variable importance assessed by permutation, an approach used in recent machine-learning retrievals from spaceborne imagery (Ongera, 2026).</li><li>Run in Google Earth Engine, following the Kiambu County workflow (Maingi, 2024).</li></ul>`},
+ {id:"cnn",x:460,y:315,w:190,h:66,col:"#2e7d32",t:"CNN (ResNet)",s:"9 × 9 patches · augmentation",
+  d:`<ul><li>Convolutional neural network based on ResNet (He et al., 2016).</li><li>Trained on small patches (for example 9 × 9 pixels) centred on the same labelled points, so each pixel is classified with its neighbourhood (Zhu et al., 2017).</li><li>Same input features as Random Forest; trained in Python.</li><li>Patches rotated and flipped to make the most of limited labels.</li><li>Builds on the team's experience with CNN processing of satellite imagery (Ongera, 2026).</li><li><b>Under discussion:</b> this comparison may be too heavy for this paper unless it is part of a thesis; the alternative is Random Forest only with a stronger policy focus. Prof. Otiso to advise.</li></ul>`},
+ {id:"acc",x:250,y:420,w:400,h:58,col:"#b26a00",t:"Accuracy assessment",s:"stratified sample · error-adjusted areas · McNemar",
+  d:`<ul><li>Independent validation sample by stratified random sampling, at least 50 points per class, labelled from high-resolution imagery of matching dates.</li><li>Overall, user's and producer's accuracies and F1-scores.</li><li>Error-adjusted class areas with 95% confidence intervals (Olofsson et al., 2014).</li><li>No Kappa: it adds little beyond overall accuracy (Pontius &amp; Millones, 2011).</li><li>Random Forest and CNN maps compared on the same sample with McNemar's test. Results go in Table 3.</li></ul>`},
+ {id:"chg",x:250,y:520,w:400,h:58,col:"#8e2c48",t:"Change detection and growth analysis",s:"change matrices · growth rates · LEI · SDG 11.3.1",
+  d:`<ul><li>Post-classification comparison: change matrices for each interval and 2000–2025, showing what was converted to built-up land.</li><li>Annual built-up growth rate for each town (see Change analysis).</li><li>Landscape expansion index: infill, edge expansion or outlying growth (Liu et al., 2010).</li><li>Built-up density by 1 km ring and by distance from major roads.</li><li>SDG 11.3.1 with land and population for the same years and areas; growth 2000–2010 vs 2015–2025 for devolution; new built-up land checked against CIDP growth corridors.</li></ul>`},
+ {id:"out",x:250,y:620,w:400,h:58,col:"#444",t:"Outputs",s:"LULC maps · growth tables · planning implications",
+  d:`<ul><li>Region-wide LULC maps for six epochs, comparing the satellite towns with Kisii Town and Nyamira Town (Figure 2).</li><li>Growth by ring and by LEI type for each town (Figure 3).</li><li>Classifier comparison (Table 3).</li><li>Discussion of devolution, investment and planning implications for Kisii and Nyamira counties.</li></ul>`},
+ {id:"ref",x:20,y:315,w:190,h:66,col:"#6a3d9a",t:"Reference samples",s:"Google Earth historical imagery",side:1,
+  d:`<ul><li>About 150–300 training points per class for each epoch, interpreted from Google Earth historical high-resolution imagery and from the composites.</li><li>Spread across all six towns.</li><li>Train both classifiers; a separate, independent sample validates the maps.</li></ul>`},
+ {id:"srtm",x:690,y:210,w:190,h:58,col:"#6a3d9a",t:"SRTM DEM",s:"elevation · slope",side:1,
+  d:`<ul><li>SRTM digital elevation model (Farr et al., 2007).</li><li>Elevation and slope added as classification features.</li><li>Elevation in Kisii and Nyamira: 1,392–2,209 m (median 1,825 m).</li></ul>`},
+ {id:"town",x:20,y:520,w:190,h:58,col:"#6a3d9a",t:"Town points and buffers",s:"GHSL screening · 3 km / 2 km",side:1,
+  d:`<ul><li>Six towns chosen by GHS-BUILT-S R2023A built-up gain, 2000–2020 (see Town selection).</li><li>Centres from the Macharia et al. (2021) urban-centre layer, checked against high-resolution imagery.</li><li>3 km buffers with 1 km rings; 2 km buffers as a sensitivity check for Suneka, Kebirigo and Ekerenyo.</li><li>Gazetted municipal boundaries are not used because several were created or redrawn after 2013.</li></ul>`},
+ {id:"anc",x:690,y:505,w:190,h:88,col:"#6a3d9a",t:"Census, plans, roads",s:"KNBS 1999–2019 · CIDPs · OSM",side:1,
+  d:`<ul><li>KNBS 1999, 2009 and 2019 census populations for town growth rates and SDG 11.3.1.</li><li>Kisii and Nyamira County Integrated Development Plans: growth corridors, investments, sensitive zones.</li><li>OpenStreetMap trunk and primary roads; OCHA/HDX boundaries.</li></ul>`},
+];
+const EDGES=[["landsat","pre"],["pre","feat"],["feat","rf"],["feat","cnn"],["rf","acc"],["cnn","acc"],["acc","chg"],["chg","out"],
+  ["ref","rf","h"],["ref","acc","v"],["srtm","feat","h"],["town","chg","h"],["anc","chg","h"]];
+const F=document.getElementById("flow");
+const fd=el("defs",{},F);const mk=el("marker",{id:"ar",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"},fd);el("path",{d:"M0,0 L10,5 L0,10 z",fill:"#666"},mk);
+el("rect",{x:8,y:290,width:214,height:310,rx:10,fill:"#f5f1fa",stroke:"none"},F);txt(F,115,306,"REFERENCE AND TOWN DATA",{"font-size":10.5,fill:"#6a3d9a","text-anchor":"middle","font-weight":700,"letter-spacing":".5"});
+el("rect",{x:678,y:185,width:214,height:420,rx:10,fill:"#f5f1fa",stroke:"none"},F);txt(F,785,201,"ANCILLARY DATA",{"font-size":10.5,fill:"#6a3d9a","text-anchor":"middle","font-weight":700,"letter-spacing":".5"});
+const S=Object.fromEntries(STEPS.map(s=>[s.id,s]));
+const eg=el("g",{},F);
+EDGES.forEach(([a,b,m])=>{const A=S[a],B=S[b];let d;
+  if(m=="h"){const y=Math.min(A.y+A.h/2, B.y+B.h-12); const ax=A.x<B.x?A.x+A.w:A.x, bx=A.x<B.x?B.x:B.x+B.w; d=`M${ax},${A.y+A.h/2} L${bx-(A.x<B.x?2:-2)},${A.y+A.h/2}`;}
+  else if(m=="v"){const x=A.x+A.w/2; d=`M${x},${A.y+A.h} L${x},${B.y+B.h/2} L${B.x-2},${B.y+B.h/2}`;}
+  else {const ax=A.x+A.w/2, bx=B.x+B.w/2; d= ax==bx?`M${ax},${A.y+A.h} L${bx},${B.y-2}`:`M${ax},${A.y+A.h} L${ax},${(A.y+A.h+B.y)/2} L${bx},${(A.y+A.h+B.y)/2} L${bx},${B.y-2}`;}
+  el("path",{d,fill:"none",stroke:"#666","stroke-width":1.8,"marker-end":"url(#ar)","stroke-dasharray":m?"5 4":"none"},eg);});
+STEPS.forEach((s,i)=>{const g=el("g",{class:"node","data-i":i},F);
+  el("rect",{x:s.x,y:s.y,width:s.w,height:s.h,rx:9,fill:s.side?"#fff":s.col,stroke:s.col,"stroke-width":s.side?2:1.5},g);
+  txt(g,s.x+s.w/2,s.y+s.h/2-4,s.t,{"font-size":s.w<200?14:16,"font-weight":700,fill:s.side?s.col:"#fff","text-anchor":"middle"});
+  txt(g,s.x+s.w/2,s.y+s.h/2+15,s.s,{"font-size":s.w<200?11:12.5,fill:s.side?"#555":"rgba(255,255,255,.88)","text-anchor":"middle"});
+  g.addEventListener("click",()=>showStep(i));});
+// main-sequence order for stepping
+const ORDER=["landsat","pre","feat","srtm","ref","rf","cnn","acc","town","anc","chg","out"].map(id=>STEPS.findIndex(s=>s.id==id));
+let cur=0;
+function showStep(i){cur=ORDER.indexOf(i);const s=STEPS[i];
+  F.querySelectorAll(".node").forEach(n=>n.classList.toggle("on",+n.dataset.i==i));
+  document.getElementById("detail").innerHTML=`<span class="chip" style="background:${s.col};color:#fff">${s.side?"Input data":"Processing step"}</span><h3 style="margin-top:8px">${s.t}</h3><p class="sub" style="margin:0 0 6px">${s.s}</p>${s.d}`;
+  document.getElementById("stepNo").textContent=`${cur+1} of ${ORDER.length}`;}
+document.getElementById("prev").onclick=()=>showStep(ORDER[(cur-1+ORDER.length)%ORDER.length]);
+document.getElementById("next").onclick=()=>showStep(ORDER[(cur+1)%ORDER.length]);
+showStep(0);
+
+/* ---------- CALCULATOR ---------- */
+const sel=document.getElementById("cTown");
+sel.innerHTML=TOWNS.map(t=>`<option>${t.name}</option>`).join("")+`<option value="">Custom</option>`;
+const ids=["cA1","cA2","cT1","cT2"].map(i=>document.getElementById(i));
+function fill(){const t=TOWNS.find(x=>x.name==sel.value);if(t){ids[0].value=t.b00;ids[1].value=t.b20;ids[2].value=2000;ids[3].value=2020}calc()}
+function calc(){const [a1,a2,t1,t2]=ids.map(i=>parseFloat(i.value));const o=document.getElementById("cOut");
+  if(!(a1>0&&a2>0&&t2>t1)){o.innerHTML=`<small>Enter two positive areas and t2 later than t1.</small>`;return}
+  const r=Math.pow(a2/a1,1/(t2-t1))-1;const dbl=r>0?Math.log(2)/Math.log(1+r):null;
+  o.innerHTML=`${fmt(r*100,2)}% a year<small>${dbl?`At this rate, built-up area doubles every ${fmt(dbl,1)} years.`:"Built-up area is shrinking or unchanged."}</small>`;}
+sel.addEventListener("change",fill);ids.forEach(i=>i.addEventListener("input",()=>{sel.value="";calc()}));fill();
+
+
+/* ---------- LEI + SDG ---------- */
+const leiS=document.getElementById("leiS");
+function lei(){const v=+leiS.value;document.getElementById("leiV").textContent=v;
+  const cls=v>50?["Infill","#d7301f","fills a gap inside the existing town"]:v>0?["Edge expansion","#b26a00","extends the town outward from its edge"]:["Outlying","#7b5ea7","is detached from existing built-up land"];
+  document.getElementById("leiOut").innerHTML=`LEI = ${v} → <span style="color:${cls[1]}">${cls[0]}</span><small>The new patch ${cls[2]}.</small>`;}
+leiS.addEventListener("input",lei);lei();
+const sIds=["sU1","sU2","sP1","sP2","sY"].map(i=>document.getElementById(i));
+function sdg(){const [u1,u2,p1,p2,y]=sIds.map(i=>parseFloat(i.value));const o=document.getElementById("sOut");
+  if(!(u1>0&&u2>0&&p1>0&&p2>0&&y>0)){o.innerHTML='<p class="sub">Enter positive values.</p>';return}
+  const lcr=Math.log(u2/u1)/y, pgr=Math.log(p2/p1)/y; const pc1=u1*1e4/p1, pc2=u2*1e4/p2;
+  let ratio,txt,col;
+  if(Math.abs(pgr)<1e-9){ratio="undefined";txt="Population did not change, so the ratio cannot be computed. Report LCR and built-up area per person instead.";col="#7b5ea7"}
+  else{const r=lcr/pgr;ratio=fmt(r,2);
+    if(r<=0){txt="Zero or negative: one of the two shrank. Read LCR, PGR and built-up area per person separately.";col="#7b5ea7"}
+    else if(r<0.95){txt="Below 1: population grew faster than built-up land, so density rose (more compact).";col="#2f7d32"}
+    else if(r<=1.05){txt="About 1: land and population grew at about the same rate.";col="#b26a00"}
+    else{txt="Above 1: built-up land grew faster than population, so density fell (sprawl).";col="#c0392b"}}
+  o.innerHTML=`<div class="kv" style="grid-template-columns:auto 1fr;margin:0"><dt>LCR</dt><dd>${fmt(lcr*100,2)}% a year</dd><dt>PGR</dt><dd>${fmt(pgr*100,2)}% a year</dd><dt>Built-up per person</dt><dd>${fmt(pc1,0)} → ${fmt(pc2,0)} m²</dd></div><div class="result" style="font-size:24px;color:${col}">LCRPGR = ${ratio}<small>${txt}</small></div>`;}
+sIds.forEach(i=>i.addEventListener("input",sdg));sdg();
+
+/* ---------- OPEN ITEMS ---------- */
+const TODO=[
+ ["Section 2.8: use 2000–2010 vs 2015–2025 for the devolution comparison, or add a 2013 epoch.","Manuscript"],
+ ["Section 2.8: match SDG 11.3.1 years and areas (gridded population in the 3 km buffers, or census interpolated to 2000 and 2020); add built-up area per person.","Manuscript"],
+ ["Section 2.8: state the LEI buffer width (proposed: one 30 m pixel) and report MEI and AWMEI.","Manuscript"],
+ ["Decide how to check change accuracy: a validation sample of built-up gain, and/or a temporal consistency rule.","Analysis"],
+ ["Decide on objective 4: keep the Random Forest vs CNN comparison (heavy; better suited to a thesis) or use Random Forest only and strengthen the policy angle. Prof. Otiso to advise.","Scope"],
+ ["Confirm which Suneka point the GHSL screening (Table 1) used; the map uses −0.6978, 34.7069.","Town points"],
+ ["Check all six town points against the Macharia et al. (2021) urban-centre layer or Google Earth.","Town points"],
+ ["Decide on Kebirigo: 5.2 km from Nyamira Town, the same issue that excluded Nyakoe. Keep it only with the 2 km sensitivity check?","Town selection"],
+ ["Section 2.1: replace the elevation placeholder with the SRTM range, 1,392–2,209 m (median 1,825 m).","Manuscript"],
+ ["Check the road description in 2.1 against the final Figure 1.","Manuscript"],
+ ["Find a news or government source for the Suneka airstrip plans.","References"],
+ ["Confirm whether the runway falls inside Suneka's buffer once the final point is fixed; mask it if so.","Analysis"],
+ ["Collect census urban-centre populations (1999, 2009, 2019) for the six towns and both headquarters.","Data"],
+ ["Replace devolution facts (Nyamira, Ogembo and Keroka municipal charters) with Gazette notices.","References"],
+ ["Collect training and validation points (about 150–300 per class per epoch; at least 50 per class for validation).","Analysis"],
+ ["Run the GEE Random Forest workflow and the CNN; fill Table 3, Figure 2 and Figure 3.","Analysis"],
+];
+const KEY="gusii-methods-todo";let done={};try{done=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const ul=document.getElementById("todo");
+ul.innerHTML=TODO.map(([t,w],i)=>`<li class="${done[i]?"done":""}"><input type="checkbox" data-i="${i}" ${done[i]?"checked":""}><div><span>${t}</span><div class="who">${w}</div></div></li>`).join("");
+ul.querySelectorAll("input").forEach(cb=>cb.addEventListener("change",()=>{done[cb.dataset.i]=cb.checked;cb.closest("li").classList.toggle("done",cb.checked);try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}));
+
+
+/* ---------- REFERENCES + CITATION LINKS ---------- */
+const REFS = [{"g": "team", "k": "maingi2024", "c": ["Maingi, 2024", "Maingi (2024)"], "h": "Maingi, A. (2024). <i>Using remote sensing to monitor urban sprawl in the Nairobi City Metropolitan Area with a special focus on Kiambu County, Kenya</i> [Master’s thesis, Bowling Green State University]. OhioLINK Electronic Theses and Dissertations Center. <a href=\"http://rave.ohiolink.edu/etdc/view?acc_num=bgsu1731061812912017\" target=\"_blank\" rel=\"noopener\">http://rave.ohiolink.edu/etdc/view?acc_num=bgsu1731061812912017</a>"}, {"g": "team", "k": "ongera2026", "c": ["Ongera, 2026", "Ongera (2026)"], "h": "Ongera, B. N. (2026). <i>Comparative performance of EnMAP and pan-sharpened PRISMA for machine learning-based estimation of maize canopy chlorophyll and nitrogen</i> [Master’s thesis, Bowling Green State University]. OhioLINK Electronic Theses and Dissertations Center. <a href=\"http://rave.ohiolink.edu/etdc/view?acc_num=bgsu1776208204823107\" target=\"_blank\" rel=\"noopener\">http://rave.ohiolink.edu/etdc/view?acc_num=bgsu1776208204823107</a>"}, {"g": "read", "k": "otiso2002", "c": ["Otiso, 2002"], "h": "Otiso, K. M. (2002). Forced evictions in Kenyan cities. <i>Singapore Journal of Tropical Geography, 23</i>(3), 252–267. <a href=\"https://doi.org/10.1111/1467-9493.00130\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1111/1467-9493.00130</a>"}, {"g": "read", "k": "otiso2005a", "c": ["Otiso, 2005a"], "h": "Otiso, K. M. (2005a). Colonial urbanization and urban management in Kenya. In S. J. Salm &amp; T. Falola (Eds.), <i>African urban spaces in historical perspective</i> (pp. 73–97). University of Rochester Press. <a href=\"https://www.jstor.org/stable/10.7722/j.ctt1bh496h.10\" target=\"_blank\" rel=\"noopener\">https://www.jstor.org/stable/10.7722/j.ctt1bh496h.10</a>"}, {"g": "read", "k": "otiso2005b", "c": ["Otiso, 2005b"], "h": "Otiso, K. M. (2005b). Kenya’s secondary cities growth strategy at a crossroads: Which way forward? <i>GeoJournal, 62</i>(1), 117–128. <a href=\"https://doi.org/10.1007/s10708-005-8180-z\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1007/s10708-005-8180-z</a>"}, {"g": "read", "k": "ammann2017", "c": ["Ammann & Sanogo, 2017"], "h": "Ammann, C., &amp; Sanogo, A. (2017). <i>Secondary cities – the urban middle ground</i> (Basel Papers on Political Transformations No. 11/12). Institute of Social Anthropology, University of Basel. <a href=\"https://ethnologie.philhist.unibas.ch/fileadmin/user_upload/ethnologie/Publikationen/Basel_Papers_No_11-12.pdf\" target=\"_blank\" rel=\"noopener\">https://ethnologie.philhist.unibas.ch/fileadmin/user_upload/ethnologie/Publikationen/Basel_Papers_No_11-12.pdf</a>"}, {"g": "read", "k": "ca2019", "c": ["Cities Alliance, 2019"], "h": "Cities Alliance. (2019). <i>Secondary cities</i>. Retrieved 16 December 2019 from <a href=\"https://citiesalliance.org/taxonomy/term/105\" target=\"_blank\" rel=\"noopener\">https://citiesalliance.org/taxonomy/term/105</a>"}, {"g": "read", "k": "cohen1987", "c": ["Cohen & Hook, 1987"], "h": "Cohen, J. M., &amp; Hook, R. M. (1987). Decentralized planning in Kenya. <i>Public Administration and Development, 7</i>(1), 77–93. <a href=\"https://doi.org/10.1002/pad.4230070106\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1002/pad.4230070106</a>"}, {"g": "read", "k": "macharia2021", "c": ["Macharia et al., 2021", "Macharia et al. (2021)"], "h": "Macharia, P. M., Mumo, E., &amp; Okiro, E. A. (2021). Modelling geographical accessibility to urban centres in Kenya in 2019. <i>PLOS ONE, 16</i>(5), e0251624. <a href=\"https://doi.org/10.1371/journal.pone.0251624\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1371/journal.pone.0251624</a>"}, {"g": "read", "k": "omollo2018", "c": ["Omollo et al., 2018"], "h": "Omollo, W. O., Hayombe, P. O., &amp; Owino, F. O. (2018). Spatio-temporal implications of land use change in Kisii Town, Kenya. <i>American Journal of Geographic Information System, 7</i>(2), 49–57. <a href=\"https://doi.org/10.5923/j.ajgis.20180702.01\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.5923/j.ajgis.20180702.01</a>"}, {"g": "read", "k": "roberts2014", "c": ["Roberts, 2014"], "h": "Roberts, B. H. (2014). <i>Managing systems of secondary cities: Policy responses in international development</i>. Cities Alliance/UNOPS. <a href=\"https://www.citiesalliance.org/node/4119\" target=\"_blank\" rel=\"noopener\">https://www.citiesalliance.org/node/4119</a>"}, {"g": "meth", "k": "abuga2024", "c": ["Abuga, 2024"], "h": "Abuga, E. (2024, April 11). Goons destroy property as Keroka town boundary row escalates. <i>The Standard</i>. <a href=\"https://www.standardmedia.co.ke/nyanza/article/2001493032/goons-destroy-property-as-keroka-town-boundary-row-escalates\" target=\"_blank\" rel=\"noopener\">https://www.standardmedia.co.ke/nyanza/article/2001493032/goons-destroy-property-as-keroka-town-boundary-row-escalates</a>"}, {"g": "meth", "k": "adoyo2024", "c": ["Adoyo et al., 2024"], "h": "Adoyo, B., Kehbila, A., Lutta, A., Opiyo, R. O., Onyango, S. A., Mungo, C., &amp; Osano, P. (2024). <i>Land cover scenarios in four Kenyan arid and semi-arid regions by 2050</i> (SEI Working Paper). Stockholm Environment Institute. <a href=\"https://doi.org/10.51414/sei2024.029\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.51414/sei2024.029</a>"}, {"g": "meth", "k": "belgiu2016", "c": ["Belgiu & Drăguţ, 2016"], "h": "Belgiu, M., &amp; Drăguţ, L. (2016). Random forest in remote sensing: A review of applications and future directions. <i>ISPRS Journal of Photogrammetry and Remote Sensing, 114</i>, 24–31. <a href=\"https://doi.org/10.1016/j.isprsjprs.2016.01.011\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1016/j.isprsjprs.2016.01.011</a>"}, {"g": "meth", "k": "breiman2001", "c": ["Breiman, 2001"], "h": "Breiman, L. (2001). Random forests. <i>Machine Learning, 45</i>(1), 5–32. <a href=\"https://doi.org/10.1023/A:1010933404324\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1023/A:1010933404324</a>"}, {"g": "meth", "k": "cherotich2025", "c": ["Cherotich et al., 2025"], "h": "Cherotich, J., Obulinji, H. W., Karanja, A. M., &amp; Nyamira, E. N. (2025). Spatio-temporal land use land cover changes in peri-urban areas of Nakuru City, Kenya. <i>Journal of the Kenya National Commission for UNESCO, 5</i>(2). <a href=\"https://doi.org/10.62049/jkncu.v5i2.311\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.62049/jkncu.v5i2.311</a>"}, {"g": "meth", "k": "cobbinah2017", "c": ["Cobbinah & Darkwah, 2017"], "h": "Cobbinah, P. B., &amp; Darkwah, R. M. (2017). Toward a more desirable form of sustainable urban development in Africa. <i>African Geographical Review</i>. <a href=\"https://doi.org/10.1080/19376812.2016.1208770\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1080/19376812.2016.1208770</a>"}, {"g": "meth", "k": "cohen2004", "c": ["Cohen, 2004"], "h": "Cohen, B. (2004). Urban growth in developing countries: A review of current trends and a caution regarding existing forecasts. <i>World Development, 32</i>(1), 23–51. <a href=\"https://doi.org/10.1016/j.worlddev.2003.04.008\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1016/j.worlddev.2003.04.008</a>"}, {"g": "meth", "k": "cgk2023", "c": ["County Government of Kisii, 2023"], "h": "County Government of Kisii. (2023). <i>Kisii County integrated development plan 2023–2027</i>. <a href=\"https://repository.kippra.or.ke/handle/123456789/4334\" target=\"_blank\" rel=\"noopener\">https://repository.kippra.or.ke/handle/123456789/4334</a>"}, {"g": "meth", "k": "cgn2023", "c": ["County Government of Nyamira, 2023"], "h": "County Government of Nyamira. (2023). <i>County integrated development plan 2023–2027</i>. Department of Finance and Economic Planning. <a href=\"https://maarifa.cog.go.ke/sites/default/files/2024-06/NYAMIRA%20CIDP%202023-2027.pdf\" target=\"_blank\" rel=\"noopener\">https://maarifa.cog.go.ke/sites/default/files/2024-06/NYAMIRA%20CIDP%202023-2027.pdf</a>"}, {"g": "meth", "k": "crawford2023", "c": ["Crawford et al., 2023"], "h": "Crawford, C. J., Roy, D. P., Arab, S., et al. (2023). The 50-year Landsat Collection 2 archive. <i>Science of Remote Sensing, 8</i>, 100103. <a href=\"https://doi.org/10.1016/j.srs.2023.100103\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1016/j.srs.2023.100103</a>"}, {"g": "meth", "k": "farr2007", "c": ["Farr et al., 2007"], "h": "Farr, T. G., Rosen, P. A., Caro, E., et al. (2007). The Shuttle Radar Topography Mission. <i>Reviews of Geophysics, 45</i>(2), RG2004. <a href=\"https://doi.org/10.1029/2005RG000183\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1029/2005RG000183</a>"}, {"g": "meth", "k": "gorelick2017", "c": ["Gorelick et al., 2017"], "h": "Gorelick, N., Hancher, M., Dixon, M., Ilyushchenko, S., Thau, D., &amp; Moore, R. (2017). Google Earth Engine: Planetary-scale geospatial analysis for everyone. <i>Remote Sensing of Environment, 202</i>, 18–27. <a href=\"https://doi.org/10.1016/j.rse.2017.06.031\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1016/j.rse.2017.06.031</a>"}, {"g": "meth", "k": "gok2007", "c": ["Government of Kenya, 2007"], "h": "Government of Kenya. (2007). <i>Kenya Vision 2030: A globally competitive and prosperous Kenya</i>. Government Printer."}, {"g": "meth", "k": "haralick1973", "c": ["Haralick et al., 1973"], "h": "Haralick, R. M., Shanmugam, K., &amp; Dinstein, I. (1973). Textural features for image classification. <i>IEEE Transactions on Systems, Man, and Cybernetics, SMC-3</i>(6), 610–621. <a href=\"https://doi.org/10.1109/TSMC.1973.4309314\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1109/TSMC.1973.4309314</a>"}, {"g": "meth", "k": "he2016", "c": ["He et al., 2016"], "h": "He, K., Zhang, X., Ren, S., &amp; Sun, J. (2016). Deep residual learning for image recognition. In <i>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition</i> (pp. 770–778). <a href=\"https://doi.org/10.1109/CVPR.2016.90\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1109/CVPR.2016.90</a>"}, {"g": "meth", "k": "knbs2019", "c": ["KNBS, 2019"], "h": "Kenya National Bureau of Statistics. (2019). <i>2019 Kenya population and housing census: Volume I: Population by county and sub-county</i>. KNBS."}, {"g": "meth", "k": "knbs2020", "c": ["KNBS, 2020", "KNBS (2020)"], "h": "Kenya National Bureau of Statistics. (2020). <i>2019 Kenya population and housing census: Volume II: Distribution of population by administrative units</i>. KNBS."}, {"g": "meth", "k": "liu2010", "c": ["Liu et al., 2010"], "h": "Liu, X., Li, X., Chen, Y., Tan, Z., Li, S., &amp; Ai, B. (2010). A new landscape index for quantifying urban expansion using multi-temporal remotely sensed data. <i>Landscape Ecology, 25</i>(5), 671–682. <a href=\"https://doi.org/10.1007/s10980-010-9454-5\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1007/s10980-010-9454-5</a>"}, {"g": "meth", "k": "mandere2010", "c": ["Mandere et al., 2010"], "h": "Mandere, N. M., Ness, B., &amp; Anderberg, S. (2010). Peri-urban development, livelihood change and household income: A case study of peri-urban Nyahururu, Kenya. <i>Journal of Agricultural Extension and Rural Development, 2</i>(5), 73–83."}, {"g": "meth", "k": "molpp2016", "c": ["Ministry of Lands and Physical Planning, 2016"], "h": "Ministry of Lands and Physical Planning. (2016). <i>National spatial plan 2015–2045</i>. Government of Kenya."}, {"g": "meth", "k": "mubea2014", "c": ["Mubea, 2014"], "h": "Mubea, K. W. (2014). <i>Scenarios of urban growth in Kenya using remote sensing and cellular automata modeling</i> [Doctoral dissertation, University of Bonn]."}, {"g": "meth", "k": "mundia2006", "c": ["Mundia & Aniya, 2006"], "h": "Mundia, C. N., &amp; Aniya, M. (2006). Dynamics of land use/cover changes and degradation of Nairobi City, Kenya. <i>Land Degradation &amp; Development, 17</i>(1), 97–108. <a href=\"https://doi.org/10.1002/ldr.717\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1002/ldr.717</a>"}, {"g": "meth", "k": "nyongesa2022", "c": ["Nyongesa et al., 2022"], "h": "Nyongesa, S. K., Maghenda, M., &amp; Siljander, M. (2022). Assessment of urban sprawl, land use and land cover changes in Voi town, Kenya using remote sensing and landscape metrics. <i>Journal of Geography, Environment and Earth Science International, 26</i>(4), 50–61. <a href=\"https://doi.org/10.9734/jgeesi/2022/v26i430347\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.9734/jgeesi/2022/v26i430347</a>"}, {"g": "meth", "k": "olofsson2014", "c": ["Olofsson et al., 2014"], "h": "Olofsson, P., Foody, G. M., Herold, M., Stehman, S. V., Woodcock, C. E., &amp; Wulder, M. A. (2014). Good practices for estimating area and assessing accuracy of land change. <i>Remote Sensing of Environment, 148</i>, 42–57. <a href=\"https://doi.org/10.1016/j.rse.2014.02.015\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1016/j.rse.2014.02.015</a>"}, {"g": "meth", "k": "omollo2022", "c": ["Omollo, 2022"], "h": "Omollo, W. O. (2022). Planning implication of universities growth on land use: Confirmatory evidence from GIS spatial analysis. <i>International Journal of Human Capital in Urban Management, 7</i>(2), 183–204. <a href=\"https://doi.org/10.22034/IJHCUM.2022.02.04\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.22034/IJHCUM.2022.02.04</a>"}, {"g": "meth", "k": "omollo2023", "c": ["Omollo, 2023"], "h": "Omollo, W. O. (2023). Conformity to zoned urban green spaces in physical development plans: A spatiotemporal analysis of Kisii Town, Kenya. <i>Town and Regional Planning, 82</i>, 62–80. <a href=\"https://doi.org/10.38140/trp.v82i.6610\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.38140/trp.v82i.6610</a>"}, {"g": "meth", "k": "omwoyo2024", "c": ["Omwoyo et al., 2024"], "h": "Omwoyo, A. M., Onwonga, R. N., Wasonga, O. V., &amp; Kinyanjui, M. J. (2024). Spatio-temporal patterns of land use and land cover change in Kibwezi West, Eastern Kenya. <i>Discover Soil, 1</i>, 21. <a href=\"https://doi.org/10.1007/s44378-024-00021-4\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1007/s44378-024-00021-4</a>"}, {"g": "meth", "k": "pesaresi2023", "c": ["Pesaresi & Politis, 2023"], "h": "Pesaresi, M., &amp; Politis, P. (2023). <i>GHS-BUILT-S R2023A: GHS built-up surface grid, derived from Sentinel-2 composite and Landsat, multitemporal (1975–2030)</i> [Data set]. European Commission, Joint Research Centre. <a href=\"https://doi.org/10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA</a>"}, {"g": "meth", "k": "pontius2011", "c": ["Pontius & Millones, 2011"], "h": "Pontius, R. G., Jr., &amp; Millones, M. (2011). Death to Kappa: Birth of quantity disagreement and allocation disagreement for accuracy assessment. <i>International Journal of Remote Sensing, 32</i>(15), 4407–4429. <a href=\"https://doi.org/10.1080/01431161.2011.552923\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1080/01431161.2011.552923</a>"}, {"g": "meth", "k": "rok2010", "c": ["Republic of Kenya, 2010"], "h": "Republic of Kenya. (2010). <i>The Constitution of Kenya, 2010</i>. National Council for Law Reporting."}, {"g": "meth", "k": "rok2011", "c": ["Republic of Kenya, 2011"], "h": "Republic of Kenya. (2011). <i>Urban Areas and Cities Act, No. 13 of 2011</i>. Government Printer."}, {"g": "meth", "k": "rok2012", "c": ["Republic of Kenya, 2012"], "h": "Republic of Kenya. (2012). <i>County Governments Act, No. 17 of 2012</i>. Government Printer."}, {"g": "meth", "k": "rok2019", "c": ["Republic of Kenya, 2019"], "h": "Republic of Kenya. (2019). <i>Urban Areas and Cities (Amendment) Act, No. 3 of 2019</i>. Government Printer."}, {"g": "meth", "k": "roberts2017", "c": ["Roberts et al., 2017"], "h": "Roberts, D. R., Bahn, V., Ciuti, S., et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. <i>Ecography, 40</i>(8), 913–929. <a href=\"https://doi.org/10.1111/ecog.02881\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1111/ecog.02881</a>"}, {"g": "meth", "k": "roy2016", "c": ["Roy et al., 2016"], "h": "Roy, D. P., Kovalskyy, V., Zhang, H. K., Vermote, E. F., Yan, L., Kumar, S. S., &amp; Egorov, A. (2016). Characterization of Landsat-7 to Landsat-8 reflective wavelength and normalized difference vegetation index continuity. <i>Remote Sensing of Environment, 185</i>, 57–70. <a href=\"https://doi.org/10.1016/j.rse.2015.12.024\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1016/j.rse.2015.12.024</a>"}, {"g": "meth", "k": "schiavina2023", "c": ["Schiavina et al., 2023"], "h": "Schiavina, M., Freire, S., Carioli, A., &amp; MacManus, K. (2023). <i>GHS-POP R2023A: GHS population grid multitemporal (1975–2030)</i> [Data set]. European Commission, Joint Research Centre. <a href=\"https://doi.org/10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE</a>"}, {"g": "meth", "k": "sitati2024", "c": ["Sitati et al., 2024"], "h": "Sitati, E. N., Abdallah, S., Olago, D., &amp; Marchant, R. (2024). Past and future land use and land cover trends across the Mara landscape and the wider Mau River Basin, Kenya. <i>Land, 13</i>(9), 1443. <a href=\"https://doi.org/10.3390/land13091443\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.3390/land13091443</a>"}, {"g": "meth", "k": "tacoli2017", "c": ["Tacoli, 2017"], "h": "Tacoli, C. (2017). <i>The urbanization of rural regions and small towns in sub-Saharan Africa</i>. International Institute for Environment and Development (IIED)."}, {"g": "meth", "k": "thiga2021", "c": ["Thiga, 2021"], "h": "Thiga, H. N. (2021). <i>Use of remote sensing to monitor land use and land cover change in Kisii County</i> [Master’s thesis, University of Nairobi]."}, {"g": "meth", "k": "unh2014", "c": ["UN-Habitat, 2014"], "h": "UN-Habitat. (2014). <i>The state of African cities 2014: Re-imagining sustainable urban transitions</i>. United Nations Human Settlements Programme."}, {"g": "meth", "k": "unhabitat2020", "c": ["UN-Habitat, 2020", "UN-Habitat (2020)"], "h": "UN-Habitat. (2020). <i>Metadata on SDG indicator 11.3.1: Ratio of land consumption rate to population growth rate</i>. United Nations Human Settlements Programme. <a href=\"https://unhabitat.org/sites/default/files/2020/11/metadata_on_sdg_indicator_11.3.1_07-2020_1.pdf\" target=\"_blank\" rel=\"noopener\">https://unhabitat.org/sites/default/files/2020/11/metadata_on_sdg_indicator_11.3.1_07-2020_1.pdf</a>"}, {"g": "meth", "k": "un2015", "c": ["United Nations, 2015"], "h": "United Nations. (2015). <i>Transforming our world: The 2030 agenda for sustainable development</i>. <a href=\"https://sdgs.un.org/2030agenda\" target=\"_blank\" rel=\"noopener\">https://sdgs.un.org/2030agenda</a>"}, {"g": "meth", "k": "un2018", "c": ["United Nations, 2018"], "h": "United Nations. (2018). <i>World urbanization prospects: The 2018 revision</i>. Department of Economic and Social Affairs, Population Division. <a href=\"https://population.un.org/wup/\" target=\"_blank\" rel=\"noopener\">https://population.un.org/wup/</a>"}, {"g": "meth", "k": "wb2016", "c": ["World Bank, 2016"], "h": "World Bank. (2016). <i>Kenya urbanization review</i> (Report No. AUS8099). World Bank. <a href=\"https://openknowledge.worldbank.org/entities/publication/b5c0f0fa-8c6d-5882-bacb-f5626e2aa04d\" target=\"_blank\" rel=\"noopener\">https://openknowledge.worldbank.org/entities/publication/b5c0f0fa-8c6d-5882-bacb-f5626e2aa04d</a>"}, {"g": "meth", "k": "worldpop2018", "c": ["WorldPop, 2018"], "h": "WorldPop. (2018). <i>Global high resolution population denominators project: Unconstrained individual countries 2000–2020 (100 m resolution)</i> [Data set]. University of Southampton. <a href=\"https://hub.worldpop.org/geodata/listing?id=29\" target=\"_blank\" rel=\"noopener\">https://hub.worldpop.org/geodata/listing?id=29</a>"}, {"g": "meth", "k": "xu2006", "c": ["Xu, 2006"], "h": "Xu, H. (2006). Modification of normalised difference water index (NDWI) to enhance open water features in remotely sensed imagery. <i>International Journal of Remote Sensing, 27</i>(14), 3025–3033. <a href=\"https://doi.org/10.1080/01431160600589179\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1080/01431160600589179</a>"}, {"g": "meth", "k": "zha2003", "c": ["Zha et al., 2003"], "h": "Zha, Y., Gao, J., &amp; Ni, S. (2003). Use of normalized difference built-up index in automatically mapping urban areas from TM imagery. <i>International Journal of Remote Sensing, 24</i>(3), 583–594. <a href=\"https://doi.org/10.1080/01431160304987\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1080/01431160304987</a>"}, {"g": "meth", "k": "zhu2017", "c": ["Zhu et al., 2017"], "h": "Zhu, X. X., Tuia, D., Mou, L., Xia, G.-S., Zhang, L., Xu, F., &amp; Fraundorfer, F. (2017). Deep learning in remote sensing: A comprehensive review and list of resources. <i>IEEE Geoscience and Remote Sensing Magazine, 5</i>(4), 8–36. <a href=\"https://doi.org/10.1109/MGRS.2017.2762307\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.1109/MGRS.2017.2762307</a>"}];
+const GROUPS={team:"Research team",read:"Readings shared by Prof. Otiso",meth:"Methods, data and other sources"};
+document.getElementById("reflist").innerHTML=Object.keys(GROUPS).map(g=>`<div class="refs-group">${GROUPS[g]}</div><div class="refs-list">${REFS.filter(r=>r.g==g).map(r=>`<p id="ref-${r.k}">${r.h}</p>`).join("")}</div>`).join("");
+const CITE=[];REFS.forEach(r=>r.c.forEach(c=>CITE.push([c,r.k])));CITE.sort((a,b)=>b[0].length-a[0].length);
+const CRE=new RegExp(CITE.map(c=>c[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
+const CMAP=Object.fromEntries(CITE);
+function linkify(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("a,script,style,svg,#reflist,.refs-list")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{const s=n.nodeValue;CRE.lastIndex=0;if(!CRE.test(s))return;CRE.lastIndex=0;
+    const f=document.createDocumentFragment();let i=0,m;
+    while((m=CRE.exec(s))){f.appendChild(document.createTextNode(s.slice(i,m.index)));const a=document.createElement("a");a.className="cite";a.href="#ref-"+CMAP[m[0]];a.textContent=m[0];f.appendChild(a);i=m.index+m[0].length}
+    f.appendChild(document.createTextNode(s.slice(i)));n.parentNode.replaceChild(f,n);});
+}
+linkify(document.querySelector("main"));
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType==1)linkify(n)}))).observe(document.querySelector("main"),{childList:true,subtree:true});
+
+/* ---------- NAV ---------- */
+const links=[...document.querySelectorAll("#nav a")];
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+e.target.id))}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("main section").forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
